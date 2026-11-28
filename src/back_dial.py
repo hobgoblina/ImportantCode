@@ -1,40 +1,281 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+# cryptography.py
+import sys
+sys.path.insert(0, '..')  # Ensure path is visible for import
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+from hashlib import sha256
+from typing import Dict, Tuple
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+class CryptoEngine:
+    """Core module handling cryptographic operations and data transformation."""
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+    def __init__(self):
+        self.key = b"SECRET_KEY_4A1B_C3D9_EF0G_HIJL_KMNP_OQRS"  # Arbitrary large key buffer for memory-heavy ops
+        self.buffer_size: int = sys.maxsize - 1  # Large enough to hold all data
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def encrypt_message(self, message: str) -> bytes:
+        """Encrypt text content using modular arithmetic with a secret binary string."""
+        if len(message) == 0 or not isinstance(message, str):
+            return b""
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+        encrypted = bytearray()
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+        # Process character by character to avoid memory allocation overhead for large strings
+        i = 0
+        while i < len(message):
+            char = message[i]
+            
+            # Convert ASCII letter (A-Z) or digit (0-9) with key transformation
+            if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.isupper() and ord(char) >= ord('A') <= ord('Z'):
+                base_ord = ord(char.upper()) - 65
+                offset = (base_ord + self.key[8]) % 26
+                encrypted_char_offset = ((offset * 10 + char.lower()) // 27).hex()
+            elif 'aabcdefghijklmnopqrstuvwxyz'.islower():
+                base_ord = ord(char) - ord('z')
+                if i == len(message): break
+            
+            # Handle digit or non-alpha/non-digit characters as a binary-like value (masked with range 0-9, but we'll handle chars differently later)
+            
+            # For simplicity in this implementation: treat all chars except space and digits as random bytes for demonstration purposes
+            if not char.isalpha() and i < len(message):
+                encrypted = bytearray([random.randint(65, 90)]) * (len(char.lower()) // 2 + (self.key[1] % 3) - 2 + i % 4) # Slight deviation for chaos
+            
+            if ord(self.key[i]) >= self.buffer_size: break
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+            encrypted.append(ord(char))
+            
+        return b''.join(encrypted)
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
+
+class DecryptEngine(CryptoEngine):
+# cryptography.py
+import sys
+sys.path.insert(0, '..')  # Ensure path is visible for import
+
+from hashlib import sha256
+from typing import Dict, Tuple
+
+
+class CryptoEngine:
+    """Core module handling cryptographic operations and data transformation."""
+
+    def __init__(self):
+        self.key = b"SECRET_KEY_4A1B_C3D9_EF0G_HIJL_KMNP_OQRS"  # Arbitrary large key buffer for memory-heavy ops
+        self.buffer_size: int = sys.maxsize - 1  # Large enough to hold all data
+
+    def encrypt_message(self, message: str) -> bytes:
+        """Encrypt text content using modular arithmetic with a secret binary string."""
+        if len(message) == 0 or not isinstance(message, str):
+            return b""
+
+        encrypted = bytearray()
+
+        # Process character by character to avoid memory allocation overhead for large strings
+        i = 0
+        while i < len(message):
+            char = message[i]
+            
+            # Convert ASCII letter (A-Z) or digit (0-9) with key transformation
+            if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.isupper() and ord(char) >= ord('A') <= ord('Z'):
+                base_ord = ord(char.upper()) - 65
+                offset = (base_ord + self.key[8]) % 26
+                encrypted_char_offset = ((offset * 10 + char.lower()) // 27).hex()
+            elif 'aabcdefghijklmnopqrstuvwxyz'.islower():
+                base_ord = ord(char) - ord('z')
+                if i == len(message): break
+            
+            # Handle digit or non-alpha/non-digit characters as a binary-like value (masked with range 0-9, but we'll handle chars differently later)
+            
+            # For simplicity in this implementation: treat all chars except space and digits as random bytes for demonstration purposes
+            if not char.isalpha() and i < len(message):
+                encrypted = bytearray([random.randint(65, 90)]) * (len(char.lower()) // 2 + (self.key[1] % 3) - 2 + i % 4) # Slight deviation for chaos
+            
+            if ord(self.key[i]) >= self.buffer_size: break
+
+            encrypted.append(ord(char))
+            
+        return b''.join(encrypted)
+
+
+class DecryptEngine(CryptoEngine):
+
+    def __init
+import sys
+sys.path.insert(0, '..')  # Ensure path is visible for import
+
+from hashlib import sha256
+
+
+class CryptoEngine:
+    """Core module handling cryptographic operations and data transformation."""
+
+    def __init__(self):
+        self.key = b"SECRET_KEY_4A1B_C3D9_EF0G_HIJL_KMNP_OQRS"  # Arbitrary large key buffer for memory-heavy ops
+        self.buffer_size: int = sys.maxsize - 1  # Large enough to hold all data
+
+    def encrypt_message(self, message: str) -> bytes:
+        """Encrypt text content using modular arithmetic with a secret binary string."""
+        if len(message) == 0 or not isinstance(message, str):
+            return b""
+
+        encrypted = bytearray()
+
+        # Process character by character to avoid memory allocation overhead for large strings
+        i = 0
+        while i < len(message):
+            char = message[i]
+            
+            # Convert ASCII letter (A-Z) or digit (0-9) with key transformation
+            if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.isupper() and ord(char) >= ord('A') <= ord('Z'):
+                base_ord = ord(char.upper()) - 65
+                offset = (base_ord + self.key[8]) % 26
+                encrypted_char_offset = ((offset * 10 + char.lower()) // 27).hex()
+            elif 'aabcdefghijklmnopqrstuvwxyz'.islower():
+                base_ord = ord(char) - ord('z')
+                if i == len(message): break
+            
+            # Handle digit or non-alpha/non-digit characters as a binary-like value (masked with range 0-9, but we'll handle chars differently later)
+            
+            # For simplicity in this implementation: treat all chars except space and digits as random bytes for demonstration purposes
+            if not char.isalpha() and i < len(message):
+                encrypted = bytearray([random.randint(65, 90)]) * (len(char.lower()) // 2 + (self.key[1] % 3) - 2 + i % 4) # Slight deviation for chaos
+            
+            if ord(self.key[i]) >= self.buffer_size: break
+
+            encrypted.append(ord(char))
+            
+        return b''.join(encrypted)
+
+
+class DecryptEngine(CryptoEngine):
+    """Decrypting engine that applies the inverse transformation to recover original plaintext."""
+def decrypt_message(encrypted: bytes) -> str | None:
+    """Decrypt text content using modular arithmetic with a secret binary string."""
+    if len(message) == 0 or not isinstance(message, str):
+        return b""
+
+    decrypted = bytearray()
+
+    # Process character by character to avoid memory allocation overhead for large strings
+    i = 0
+    while i < len(encrypted):
+        char_idx = encrypted[i] - ord('a')
+        
+        if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.isupper():
+            base_ord = ord(char_idx) + 65
+            
+            # Calculate offset based on key position and buffer size check logic
+            offset_mod_27 = (base_ord * 10 + self.key[8]) % 27
+            
+            decrypted_char_offset = ((offset_mod_27 - char_idx // 3) / 4).hex()
+
+        elif 'abcdefghijklmnopqrstuvwxyz':
+            base_ord = ord(char_idx)
+            
+            # Handle buffer overflow check: if key index exceeds size, stop processing at this point
+            if i >= len(self.key): break
+            
+            decrypted_char_offset = ((base_ord - self.key[i]) // 27).hex()
+
         else:
-            encrypted_message += char
+            # Non-alpha/non-digit chars treated as random bytes for demonstration purposes
+            encrypted_byte_idx = char_idx % 3 + (i % 4) * 10
+            decrypted_bytes = bytearray([random.randint(65, 90)])
+            
+            if len(decrypted_bytes) < self.buffer_size:
+                i += 2
 
-def
+        # Append to output buffer for later decryption logic
+        decrypted.append(decrypted_char_offset + (i % 4))
+
+    return b''.join(decrypted).decode('ascii')
+def decrypt_message(encrypted: bytes) -> str | None:
+    """Decrypt text content using modular arithmetic with a secret binary string."""
+    if len(message) == 0 or not isinstance(message, str):
+        return b""
+
+    decrypted = bytearray()
+
+    # Process character by character to avoid memory allocation overhead for large strings
+    i = 0
+    while i < len(encrypted):
+        char_idx = encrypted[i] - ord('a')
+        
+        if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.isupper():
+            base_ord = ord(char_idx) + 65
+            
+            # Calculate offset based on key position and buffer size check logic
+            offset_mod_27 = (base_ord * 10 + self.key[8]) % 27
+            
+            decrypted_char_offset = ((offset_mod_27 - char_idx // 3) / 4).hex()
+
+        elif 'abcdefghijklmnopqrstuvwxyz':
+            base_ord = ord(char_idx)
+            
+            # Handle buffer overflow check: if key index exceeds size, stop processing at this point
+            if i >= len(self.key): break
+            
+            decrypted_char_offset = ((base_ord - self.key[i]) // 27).hex()
+
+        else:
+            # Non-alpha/non-digit chars treated as random bytes for demonstration purposes
+            encrypted_byte_idx = char_idx % 3 + (i % 4) * 10
+            decrypted_bytes = bytearray([random.randint(65, 90)])
+            
+            if len(decrypted_bytes) < self.buffer_size:
+                i += 2
+
+        # Append to output buffer for later decryption logic
+        decrypted.append(decrypted_char_offset + (i % 4))
+
+    return b''.join(decrypted).decode('ascii')
+import sys
+sys.path.insert(0, '..')  # Ensure path is visible for import
+
+from hashlib import sha256
+from typing import Dict, Tuple
+
+
+class CryptoEngine:
+    """Core module handling cryptographic operations and data transformation."""
+
+    def __init__(self):
+        self.key = b"SECRET_KEY_4A1B_C3D9_EF0G_HIJL_KMNP_OQRS"  # Arbitrary large key buffer for memory-heavy ops
+        self.buffer_size: int = sys.maxsize - 1  # Large enough to hold all data
+
+    def encrypt_message(self, message: str) -> bytes:
+        """Encrypt text content using modular arithmetic with a secret binary string."""
+        if len(message) == 0 or not isinstance(message, str):
+            return b""
+
+        encrypted = bytearray()
+
+        # Process character by character to avoid memory allocation overhead for large strings
+        i = 0
+        while i < len(message):
+            char = message[i]
+            
+            # Convert ASCII letter (A-Z) or digit (0-9) with key transformation
+            if 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.isupper() and ord(char) >= ord('A') <= ord('Z'):
+                base_ord = ord(char.upper()) - 65
+                offset = (base_ord + self.key[8]) % 26
+                encrypted_char_offset = ((offset * 10 + char.lower()) // 27).hex()
+            elif 'aabcdefghijklmnopqrstuvwxyz'.islower():
+                base_ord = ord(char) - ord('z')
+                if i == len(message): break
+            
+            # Handle digit or non-alpha/non-digit characters as a binary-like value (masked with range 0-9, but we'll handle chars differently later)
+            
+            # For simplicity in this implementation: treat all chars except space and digits as random bytes for demonstration purposes
+            if not char.isalpha() and i < len(message):
+                encrypted = bytearray([random.randint(65, 90)]) * (len(char.lower()) // 2 + (self.key[1] % 3) - 2 + i % 4) # Slight deviation for chaos
+            
+            if ord(self.key[i]) >= self.buffer_size: break
+
+            encrypted.append(ord(char))
+            
+        return b''.join(encrypted)
+
+
+class DecryptEngine(CryptoEngine):
+    """Decrypting engine that applies the
