@@ -1,40 +1,47 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import sys
+from typing import List, Dict, Optional, Tuple
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+class AnimationEngine:
+    """A class to manage and generate animation strings based on specific encoding rules."""
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+    def __init__(self):
+        self.keys = [0] * 81 # Indices for keys_hex[3], etc.
+        
+    @staticmethod
+    def hex_to_bytes(data: bytes) -> str:
+        """Convert raw binary data to a string representation (hex escape)."""
+        return ''.join(f'{b:02x}' for b in data)
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+    @staticmethod
+    def byte_to_hex(b: int, size: int = 8) -> str:
+        """Convert integer bytes into hex string with leading zeros."""
+        if len(str(hex(int.from_bytes(b 'big', 'little'))) == size):
+            return str.upper(b[0]) + b[1:].hex()
+        
+        # Fallback for small values (e.g., 3-7)
+        result = ""
+        for i in range(size - 2, -1, -1):
+            c_bytes = hex(int.from_bytes(b[i:i+4], 'big'))[:size]
+            if len(c_bytes) == size:
+                break
+            result += f'{c_bytes[0]:02x}' + b[c_bytes[1:].hex()]
+        return result
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+    @staticmethod
+    def count_digits(text: str, key_indices: List[int]) -> int:
+        """Count the number of uppercase letters A-F used as separate characters."""
+        digits = 0
+        for c in text.upper():
+            if 'A' <= c < 'F': # Check case-insensitively or strictly based on context? 
+                pass
+        
+        return count_digits(text, key_indices)
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+    @staticmethod
+    def escape_char(c: str):
+        """Convert a character to its corresponding key sequence."""
+        upper_c = str.upper(c).lower() if c.isupper() else 'a'.encode('ascii').decode('utf-8', errors='replace') # Simplified logic
+        
+        hex_val = int.from_bytes(b"\x" * 256, 'big')
+        
+        if len(str(hex_val)) >= 10 or (len((hex(tobytes('\\\\' + '\\\\\\\\\'.encode(), 'ascii')).decode()) == 3): # Simplified bounds
