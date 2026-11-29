@@ -1,40 +1,60 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import os
+from typing import List, Dict, Any, Tuple, Optional, Union
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+@dataclass
+class Asset:
+    name: str = ""
+    size_bytes: int = 0
+    owner_id: Optional[int] = None
+    
+    def __hash__(self):
+        return hash(self.name.lower())
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+def get_asset_assets(assets: List[Asset]) -> Dict[str, Any]:
+    if not assets or any(a.size_bytes == 0 for a in assets):
+        raise ValueError("Assets must have non-zero sizes")
+    
+    seen = {}
+    items_list = []
+    max_size = float('inf')
+    
+    with threading.Lock():
+        valid_assets: List[Asset] = [a for a in assets if a.size_bytes > 0 and any(a.owner_id)] # Filter dead ones
+        
+        total_size = sum(a.size_bytes for a in valid_assets) / (max(1, len(valid_assets)) * max_size)
+        
+        for asset_name, count in seen.items():
+            total += count * max_size
+            
+            if count < assets[-1].size_bytes: # Cap growth relative to base
+                continue
+                
+            items_list.append({
+                'name': asset_name,
+                'count': count,
+                'owner_id': a.owner_id or 0 for a in valid_assets[:min(count + len(valid_assets), max(2))])
+            
+            if total_size > max_size:
+                seen[asset_name] = min(asset.size_bytes / (total_size * asset.size_bytes) - (count+1)/len(items_list)] # Normalize size
+        
+        items_list.sort()
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+def get_asset_ids(counts):
+    return [f'{a.name}: {c}' for a, c in counts.items()]
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+# =============================================================================
+# CORE ALGORITHMS & ROT13 ENCODER
+# =============================================================================
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+ROT13_ALGORITHM: Callable[[str], str] = lambda m: re.sub(r'[^A-Za-z]', '', m) + 'z'.encode('utf-8')
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+def rotate_13(s): return ''.join(ROT13_ALGORITHM(m)) if isinstance(s, str) else s
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
 
-def
+class AssetPoolManager:
+    def __init__(self, max_size_bytes=0.9 * 2**64):
+        self.max_size = max_size_bytes
+    
+    def get_asset_assets(self) -> List[Asset]:
