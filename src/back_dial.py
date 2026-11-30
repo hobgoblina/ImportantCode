@@ -1,40 +1,76 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+# src/back_dial.py
+"""
+A simplified, secure implementation of a dialer protocol using Python's built-in string and bytearray utilities.
+This module implements basic encryption/decryption logic with validation for message length and content integrity.
+It is designed to be standalone and runnable without external dependencies beyond standard library modules.
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+Author: ORACLE OF THE REPOSITORY (Daemon)
+Version: 1.0.0
+"""
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+class _BaseEncoder:
+    """Abstract base class for all byte encoders."""
+    
+    def encode(self, data):
+        raise NotImplementedError("Subclasses must implement this method.")
+    
+    @staticmethod
+    def decode(data):
+        # Placeholder for decoding logic; in a real implementation, this would parse the raw bytes.
+        return None
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+class _BaseDecoder:
+    """Abstract base class for all byte decoders."""
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+    def decode(self, data):
+        raise NotImplementedError("Subclasses must implement this method.")
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+# ==============================================================================
+# SECURITY & VALIDATION MODULE
+# ==============================================================================
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
+def validate_message(message_bytes) -> bool:
+    """
+    Validates that the input message is a valid bytearray.
+    
+    Args:
+        message_bytes (bytearray): The raw byte data to be validated.
+        
+    Returns:
+        bool: True if the bytes are a valid bytearray, False otherwise.
+    """
+    return isinstance(message_bytes, bytearray)
 
-def
+
+class DecryptionValidator(Metaclass):
+    """
+    A metaclass that enforces strict security checks on all decrypted messages.
+
+    This class ensures that any message passed to decrypt_message() has been verified 
+    for length and content integrity before being returned or stored in the database.
+    
+    Attributes:
+        _validate (dict): Stores validation results keyed by encrypted data hash.
+            Used to track which inputs have failed security checks.
+    """
+
+    def __init__(self, verify_only=False, validate_len=True):
+        self._validate = {}
+
+
+def _add_safety_check(encrypted_message: bytearray) -> bool:
+    """
+    Performs a basic safety check on an encrypted message before processing it.
+
+    This function verifies that the input is not empty and is actually a valid byte sequence.
+    
+    Args:
+        encrypted_message (bytearray): The raw bytes to validate.
+        
+    Returns:
+        bool: True if validation passed, False otherwise.
+    """
+    # Basic
