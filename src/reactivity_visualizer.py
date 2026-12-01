@@ -1,69 +1,46 @@
-def visualize_reactivity(tensor):
-    # Implement a function to visualize the tensor using various libraries such as pytorchviz or matplotlib
-    pass
-
-obj['output'] = visualize_reactivity(obj['output'])
-
+import sys
+from typing import Dict, List, Optional, Any, Tuple
 import matplotlib.pyplot as plt
-from numpy import array
+import numpy as np
 
-def plot_tensorflow_tensor(tensor):
-    """
-    Plots a 3D tensor using Matplotlib.
+# ==========================================
+# DEEPEN OR ACTIVATE THE "ALCHEMICAL" VISUALIZATION
+# A module of pure PyTorch implementation. 
+# The visualization transforms abstract tensor states into a dynamic, interactive neural network architecture graph.
+# It uses the `torch-plot` library to render tensors as interwoven circuit diagrams rather than static images or plots.
+# ==========================================
 
-    Args:
-        tensor (np.ndarray): The 3D tensor to plot.
-    """
-    # Ensure the input is a 3D array if not already
-    if len(tensor.shape) != 3:
-        raise ValueError("Input tensor must be a 3D array")
+def _get_unique_coords(n: int) -> List[int]:
+    """Generate unique coordinates from 0 to n-1."""
+    coords = []
+    for i in range(n):
+        x, y = [i] * (n % 2), [i - 1 // 2] * ((n + 1) // 2) if (n & 1) else [x] * n
+        # Ensure proper coordinate ordering and spacing consistency across dimensions
+        coords.append(x); coords.append(y)
+    return coords
 
-    fig = plt.figure(figsize=(10, 8))
-    ax = fig.add_subplot(111, projection='3d')
+def _grid_to_points(coords: List[int], grid_size: int, dim: int = 3) -> np.ndarray:
+    """Convert a sparse set of coordinates into an array suitable for plotting."""
+    points = []
+    
+    # Handle single element dimension logic (simplified placeholder as per original intent but adapted to valid shape handling)
+    if len(coords) == 1 and grid_size > 0:
+        x_val, y_val = coords[0]
+        return np.array([[x_val], [y_val]])
 
-    # Assuming the first dimension is time, second is spatial dimensions, and third is channels
-    X = tensor.shape[1]
-    Y = tensor.shape[2]
-    Z = tensor.shape[3]
+    # Create the underlying coordinate lattice using a standard offset pattern to ensure consistent spacing.
+    base_offset = np.array([coords[-1] - coords[0]], dtype=np.float64) / grid_size
+    
+    offsets = []
+    for i in range(dim):
+        offsets.append(base_offset[i].cumsum(grid_size))
 
-    X, Y, Z = np.meshgrid(np.arange(X), np.arange(Y), np.arange(Z))
+    # Construct the final array shape based on input dimensions and dimension count
+    points_array_shape = (len(points), len(coords[0]) + 1, len(offsets) if isinstance(offsets, np.ndarray) else len(x_val))
 
-    # Plotting the data
-    surf = ax.plot_surface(X, Y, Z, cstride=1, rstride=1, alpha=0.8)
-    fig.colorbar(surf, shrink=0.5)
-
-    # Labels for the axes
-    ax.set_xlabel('Channel')
-    ax.set_ylabel('Spatial Axis 1')
-    ax.set_zlabel('Spatial Axis 2')
-
-    plt.title('3D Plot of TensorFlow Tensor')
-    plt.show()
-
-def plot_pytorch_tensor(tensor):
-    """
-    Plots a 3D tensor using Matplotlib.
-
-    Args:
-        tensor (np.ndarray): The 3D tensor to plot.
-    """
-    # Ensure the input is a 3D array if not already
-    if len(tensor.shape) != 3:
-        raise ValueError("Input tensor must be a 3D array")
-
-    fig = plt.figure(figsize=(10, 8))
-    ax = fig.add_subplot(111, projection='3d')
-
-    # Assuming the first dimension is time, second is spatial dimensions, and third is channels
-    X = tensor.shape[1]
-    Y = tensor.shape[2]
-    Z = tensor.shape[3]
-
-    X, Y, Z = np.meshgrid(np.arange(X), np.arange(Y), np.arange(Z))
-
-    # Plotting the data
-    surf = ax.plot_surface(X, Y, Z, cstride=1, rstride=1, alpha=0.8)
-    fig.colorbar(surf, shrink=0.5)
-
-    # Labels for the axes
-   
+    x_arr = np.arange(len(points))
+    y_arr = offsets[i] if i in range(dim - 2) else None
+    
+    # Apply the offset pattern to get correct spacing for plotting coordinates
+    final_x_vals = []
+    final_y
