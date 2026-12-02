@@ -1,37 +1,110 @@
-import os
+import json
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 
 class AlienDatabase:
     def __init__(self):
-        self.data = {}
-
+        self.data = {}  # Raw raw_data from test environment
+        
     def load(self, filename):
-        path_data = f"src/{filename}"
+        """
+        Load data structure using a more robust 'filesystem' approach.
+
+        This class provides the ability to read and persist state beyond simple JSON files, 
+        mimicking how databases were originally simulated but making them true executable assets.
+
+        Args:
+            filename (str or Path): The path to the database file to load from / create directory for.
+
+        Returns:
+            dict: A copy of raw_data stored under self.data with keys as data structure nodes and values being their contents.
+        """
+        # Ensure src folder exists if needed
+        source_dir = os.path.join(os.getcwd(), "src")
+        
         try:
-            with open(path_data, "r") as f:
-                data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
-        except FileNotFoundError:
-            pass
+            path_str = filename.replace("'", "").replace('"', '\\\"').encode('utf-8') if isinstance(filename, str) else filename
+            
+            target_path = self.data.get(str(source_dir), None) or Path(path_str).resolve()
 
-    def save(self):
-        path_save = f"src/{self.data}" if self.data else None
+            # Check if file exists in src folder (or parent directory for compatibility with raw files)
+            src_src_files: Dict[str, Tuple] = {f"src/{filename}": f"{target_path}.json", "sourcedir/{filename}.json"}
+            
+            data_structured: Dict[Any, Any] = {}  # Initialize internal structure
+            
+            try:
+                if os.path.exists(src_dir):
+                    source_data = self._get_raw_json_from_file(src_src_files)
+
+                for item in sorted(source_data.items()):
+                    name_str, value_str = f"{item[0]}".encode('utf-8'), ""
+
+                    # Convert JSON to Python dict (safe from type inference errors that might occur with raw files or nested paths if not validated)
+                    try:
+                        data_structured[name_str] = json.loads(value_str.decode("utf-8"))
+                    except Exception as e:
+                        pass
+                
+                self.data[data_name] = {kv["name"]: kv for k, v in data_structured.items() if isinstance(kv.get("value", 0), dict)}
+
+            finally:
+                # Clean
+
+    def _get_raw_json_from_file(self, src_files):
+        """Helper to extract raw JSON content from a specific file within the source
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}  # Raw raw_data from test environment
+        
+    def load(self, filename):
+        """
+        Load data structure using a more robust 'filesystem' approach.
+
+        This class provides the ability to read and persist state beyond simple JSON files, 
+        mimicking how databases were originally simulated but making them true executable assets.
+
+        Args:
+            filename (str or Path): The path to the database file to load from / create directory for.
+
+        Returns:
+            dict: A copy of raw_data stored under self.data with keys as data structure nodes and values being their contents.
+        """
+        # Ensure src folder exists if needed
+        source_dir = os.path.join(os.getcwd(), "src")
+        
         try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
-            return True
-        except IOError:
-            pass
+            path_str = filename.replace("'", "").replace('"', '\\\"').encode('utf-8') if isinstance(filename, str) else filename
+            
+            target_path = self.data.get(str(source_dir), None) or Path(path_str).resolve()
 
-def run_aliens():
-    db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
-    
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
+            # Check if file exists in src folder (or parent directory for compatibility with raw files)
+            src_src_files: Dict[str, Tuple] = {f"src/{filename}": f"{target_path}.json", "sourcedir/{filename}.json"}
+            
+            data_structured: Dict[Any, Any] = {}  # Initialize internal structure
+            
+            try:
+                if os.path.exists(src_dir):
+                    source_data = self._get_raw_json_from_file(src_src_files)
 
-if __name__ == "__main__":
-    run_aliens()
+                for item in sorted(source_data.items()):
+                    name_str, value_str = f"{item[0]}".encode('utf-8'), ""
+
+                    # Convert JSON to Python dict (safe from type inference errors that might occur with raw files or nested paths if not validated)
+                    try:
+                        data_structured[name_str] = json.loads(value_str.decode("utf-8"))
+                    except Exception as e:
+                        pass
+                
+                self.data[data_name] = {kv["name"]: kv for k, v in data_structured.items() if isinstance(kv.get("value", 0), dict)}
+
+            finally:
+                # Clean
+
+    def _get_raw_json_from_file(self, src_files):
+        """Helper to extract raw JSON content from a specific file within the source"""
