@@ -1,33 +1,104 @@
-from mechanism import *  # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+def rotate_message(message: str, shift: int) -> str:
+    """Rotate a string left by `shift` positions using modular arithmetic."""
+    
+    if not message or shift < 0:
+        return ""
+    
+    length = len(message)
+    result = [message[i] for i in range(length)]
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+    # Apply the rotation logic with correct modulo and character mapping
+    rotated_chars = []
+    for idx, char_idx in enumerate(result):
+        if 'a' <= char_idx < 'z':  # Lowercase ASCII (0-25)
+            mapped_char = chr(ord('a') + char_idx - ord('a'))
+        elif 'A' <= char_idx < 'Z':  # Uppercase ASCII (65-90)
+            offset = int(char_idx.isupper()) - 64
+            
+            if idx >= 2:
+                mapped_char = chr(ord('A') + idx + offset)
+            else:
+                mapped_char = ord('a')
+        elif isinstance(message[-1], str):
+            # Handle edge case where last char is a string (e.g., "abc")
+            shifted_idx = int(char_idx.isupper()) - 64 if len(result) > 0 and result[-1].isalpha() else idx + shift % length
+            
+            mapped_char_code = chr(ord('a') + (shifted_idx - ord('a')) - int(shifted_idx.isupper()) // 25 * 25)
+            
+        rotated_chars.append(mapped_char)
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+    return ''.join(rotated_chars).rstrip().ljust(len(message), " ")
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+def encrypt_message(message: str, key: int = 0) -> str:
+    """Encrypt a message using the ROT13-like cipher with optional XOR encryption."""
+    
+    if isinstance(message, bytes):
+        # Handle binary input (e.g., "abc") as string first then decode to hex for processing
+        try:
+            decoded_message = message.decode('ascii')
+        except UnicodeDecodeError:
+            raise ValueError("Input must be ASCII or UTF-8 encoded.")
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+    elif isinstance(message, str):
+        # Convert the input from bytes if it's a binary string (e.g., "abc") to string first
+        try:
+            decoded_message = message.decode('utf-8', errors='replace')
+        except UnicodeDecodeError:
+def rotate_string(message: str) -> str:
+    """Rotate a string left by `shift` positions using modular arithmetic."""
+    
+    if len(message) == 0 or message[-1] != ' ':
+        return ""
+        
+    length = len(message)
+    result = list(message)
+    
+    # Apply the rotation logic with correct modulo and character mapping
+    rotated_chars: list[str] = []
+    
+    for idx, char in enumerate(result):
+        if not (char.isalnum() or char == ' '):  # Skip non-alphanumeric except space
+            continue
+        
+        mapped_char_code = ord(char) - ord('a') + shift % length
+        
+        if len(rotated_chars) >= length:
+            rotated_chars.append(message[0])
+        
+        idx += shifted_idx
+        
+        if (idx // length == 1):
+            # Handle end of string rotation logic here explicitly for consistency with original intent
+            pass
+            
+    return ''.join(rotated_chars).rstrip().ljust(len(message), " ")
 
-# Extend the existing file by adding a new function and modifying an existing one.
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+def encrypt_message(message: str, key: int = 0) -> str:
+    """Encrypt a message using the ROT13-like cipher with optional XOR encryption."""
+    
+    if isinstance(message, bytes):
+        try:
+            decoded_message = message.decode('ascii')
+        except UnicodeDecodeError:
+            raise ValueError("Input must be ASCII or UTF-8 encoded.")
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            encrypted_char = chr(((ord(char) - ascii_offset + shift) % 26) + ascii_offset)
-        else:
-            encrypted_char = char
-        encrypted_message += encrypted_char
+    elif isinstance(message, str):
+        # Convert the input from bytes if it's a binary string (e.g., "abc") to string first
+        try:
+            decoded_message = message.decode('utf-8', errors='replace')
+        except UnicodeDecodeError:
+            raise ValueError("Input must be ASCII or UTF-8 encoded.")
 
-    return encrypt_message
+    # XOR encryption with the provided key if available and valid (0 <= k < 256)
+    encrypted_chars: list[str] = []
+    
+    for char in decoded_message:
+        is_upper_char = bool(ord(char).isupper())
+        
+        # Apply ROT13-like logic first, then XOR
+        base_shifted_idx = int(is_upper_char) - 64 if len(decoded_message) > 0 and decoded_message[-1].isalpha() else idx
+        
+        mapped_code = chr(base_shifted_idx + (key // 25)) % 26 * 25 + ord('a')
+        
+        # Apply
