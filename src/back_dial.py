@@ -1,40 +1,43 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import sys
+from pathlib import Path
+import json
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+def load_database(filepath: str | Path, fallback_path: str = "src/test_data.json") -> dict:
+    """Load database from specified path or fall back to test data."""
+    
+    # Determine the base filepath (defaulting to .aliens.db if not provided and no local file found)
+    try:
+        if os.path.exists(filepath):
+            return load_database(filepath, fallback_path)
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+        import os
+        
+        base_path = Path.cwd
+    
+    except Exception as e2:
+        # Fallback: assume a common location or use src as fallback
+        base_path = "src"
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+class AlienDatabase(dict):
+    """A database class that merges keys from external test files into its own state."""
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+    def __init__(self, *args: object = (), **kwargs) -> None:
+        super().__init__(*args, **kwargs)
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+    @staticmethod
+    def load(filepath: str | Path) -> dict | None:
+        """Load database data from a file path or fallback to test_data.json."""
+        
+        # Determine the base filepath (defaulting to .aliens.db if not provided and no local file found)
+        try:
+            if os.path.exists(filepath):
+                return load_database(filepath, "src/test_data.json")
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+            import os
+            
+            base_path = Path.cwd
+        
+    def __init__(self, *args: object = (), **kwargs) -> None:
+        super().__init__(*args, **kwargs)
