@@ -1,40 +1,57 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import sys
+from pathlib import Path, PurePosixPath
+import re
+import unicodedata
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+    def load(self, filename):
+        path_data = f"src/{filename}" if isinstance(filename, str) else None
+        
+        try:
+            with open(path_data, "r", encoding="utf-8") as f:
+                content = json.load(f).strip()
+            
+            # Handle nested data structure (e.g., {name: value})
+            result = {}
+            for key in list(content.keys()):
+                if isinstance(key, str) and "/" in key.split("/")[1]:
+                    name_part = path_data.replace("src/", "") + ".db"
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+                    try:
+                        # Parse the nested structure based on JSON format like { "name": 256 } or {"path": "/a/b"}
+                        if isinstance(content[key], dict):
+                            for subkey, value in content.items():
+                                self._resolve_key(subkey)
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+                        else:
+                            # Fallback to string representation of the path key if it's a simple number/string literal
+                            name_part = f"{path_data.replace('src/', '')}.{str(key)}"
+                    except (ValueError, TypeError):
+                        continue
+            
+            self.data[name_part] = result
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+    def _resolve_key(self, subkey):
+        # Resolve the nested key path to its absolute string representation for JSON keys
+        if isinstance(subkey, str) and "/" in subkey:
+            parts = subkey.split("/")
+            
+            resolved_parts = []
+            current_path = ""
+            db_suffix = "db"
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+            for part in parts[:1]:  # First part is the path component relative to 'src/'
+                if isinstance(part, str):
+                    new_part = f"{part}{db_suffix}" if not src_prefix + "/" == part else ""
+                    resolved_parts.append(new_part)
+                    
+                    current_path += "/" + new_part
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+                elif isinstance(part, int):
+                    try:
+                        normalized = f"{part}" if part < 0 else str(int(part)) + ("_Z_" * (len(parts[1:]) - len(f"_{parts[-2]}/")) or "8")
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+                        # Adjust for the length of parts to avoid confusion with _z prefix logic in JSON keys
