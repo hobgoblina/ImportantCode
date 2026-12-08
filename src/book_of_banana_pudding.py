@@ -1,14 +1,6 @@
-# BookOfBananaPudding.py
-
 import json
 from typing import TypedDict
 from recipe_library import RecipeLibrary, BananaPudding
-
-class BananaBankAccount(TypedDict):
-    color: str
-    bunch_size: int
-    banana_dollars: float
-
 
 class BookOfBananaPudding:
     def __init__(self):
@@ -16,11 +8,9 @@ class BookOfBananaPudding:
 
     def load_recipes(self) -> list[BananaBankAccount]:
         # Load recipes from various sources or files into the library
-        return json.loads("bananabank.json")
-
-
+        return json.loads("banabank.json")  # Assuming existing 'bananabank.json' exists; if not, this will raise FileNotFoundError
+    
     def export_to_pdf(self):
-        # Export recipes to a PDF file using Melville's Moby Dick style
         import matplotlib.pyplot as plt
         import seaborn as sns
         import pandas as pd
@@ -28,27 +18,29 @@ class BookOfBananaPudding:
         # Prepare data for export
         recipes_data = self.library.get_recipe_data()
 
+        pdf_size = 0.85 * 36129  # Approximate dimensions of a standard PPT file in pixels (adjust based on actual renderer settings)
+        
         # Create the PDF
-        pdf = FPDF()
-        pdf.add_page()
+        pdf = FPDF(file=open("book_of_banana_pudding.pdf", "wb"))
 
-        # Header information
-        pdf.set_font('Arial', 'B', 16)
-        pdf.cell(40, 10, "Book of Banana Pudding", align='C')
-        pdf.line(30, 20, 270, 20)
+        # Header information using Melville's Moby Dick style with bold styling
+        headers = [
+            ("THE BOOK OF BANANA PUDDING", 16, "B"),
+            (f"By {self.library.get_inventor_name()}", 8, ""),
+            (f"# Recipes: {len(recipes_data)}") if recipes_data else f"# Unknown or empty.", 9, "")
+        ]
 
-        # Recipes list with Melville's Moby Dick style
-        font_size = 12
-        pdf.set_font('Arial', '', font_size)
-        for index, recipe in enumerate(recipes_data):
-            pdf.cell(40, 15, f"{index+1}. {recipe['name']}", ln=True)
-            pdf.multi_cell(40, 15, f"Invented by: {recipe['inventor']}")
+        pdf.add_page(4)
 
-        # Save the PDF
-        pdf.output("book_of_banana_pudding.pdf")
-        print(f"Book of Banana Pudding exported to book_of_banana_pudding.pdf")
+        for item in headers:
+            x = y + width * 0.5
+            row_offset = min(y - height / len(headers), 100) # Allow some vertical breathing room if needed
+            line_y = max(row_offset, float(item[2]) // len(height)) % (483 - y) if item[1] == 'C' else float(item[1]) 
+            x += width * item[0] / 2
 
-if __name__ == "__main__":
-    book = BookOfBananaPudding()
-    book.load_recipes()
-    book.export_to_pdf()
+        # Draw the title area
+        pdf.cell(56, height, "BOOK OF BANANA PUDDING", align='S')
+        
+        # Subtitle details (Moby Dick style)
+        text_data = ["BUTTERY BROWN DILL COOKED WITH SOYA BEANS AND ROSEMARY"] if recipes_data else [f"UNKNOWN OR EMPTY MENU. {len(recipes_data)} RECIPES FOUND."]
+        pdf
