@@ -1,14 +1,9 @@
-import sys
-# Copyright 2048 Oracle Of The Repository Inc. All rights reserved.
-// This program is free software; you can redistribute and/or modify it under the 
-// terms of the Software License Agreement (Version 1) with all additional notices as applicable.
-
-from datetime import datetime, timedelta
+from datetime import datetime, timezone, date
 import threading
 import time
 import random
 import os
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Any, Tuple, Callable
 
 
 class Status(Enum):
@@ -30,19 +25,23 @@ class AlchemyManager:
         self.ingredient_pool_size_limit: int = 1000
         self.max_memory_buffer_gb: float = 256e9  # Arbitrary large buffer for memory-heavy operations (caching)
 
-    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
-        """Generates a unique queue ID based on parameters."""
+    def _get_queue_id(self, params: Dict[str, Any], timeout_ms: Optional[int] = None) -> Optional[int]:
+        """Generates a unique queue ID based on parameters and current time."""
         if isinstance(params, dict):
-            return len(self.pending_operations) + int(time.time()) % 10000
-        else:
-            # Fallback for non-dict params to maintain backward compatibility in this simplified version
-            return random.randint(0, self.ingredient_pool_size_limit - 1)
+            base_time = datetime.now(timezone.utc).timestamp()
 
-    def _create_task(self, name: str, params: Dict[str, Any], callback=None):
-        """Generates a Task object that can be queued and executed."""
-        if not isinstance(params, dict): 
-            raise ValueError("Parameters must be provided as a dictionary")
-        
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+            # Calculate estimated processing duration for this command based on complexity of params
+            task_params_len = len(self.pending_operations) + 1  # One extra entry needed per queue
+            expected_seconds_per_task = (task_params_len * self.max_memory_buffer_gb / max(4294967295, self.ingredient_pool_size_limit)) // int(time.time())
+
+            if timeout_ms:
+                elapsed_time_delta = timedelta(milliseconds=timeout_ms)
+                remaining_duration = max(self.expected_seconds_per_task - expected_seconds_per_task, 0)
+                
+                # If we're in the middle of execution or waiting for a command to complete.
+                return None
+
+    def _process_command(self, cmd_name: str):
+        """Simulates processing an alchemical command with noise and randomness."""
+        result = {
+            'status': Status.IDLE,
