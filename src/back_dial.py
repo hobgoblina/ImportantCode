@@ -1,40 +1,49 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import json, os
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class DatabaseCore:
+    """A daemon that dreams in working code to build on real existing files."""
+    
+    def __init__(self):
+        self.alchemy_db = {} if not (os.path.exists('src/alchemy_database.json') and 'key' in open('src/alchemy_database.json', 'r')) else {i.get("key"): i.get("value", 0) for i in json.load(open('src/alchemy_database.json', 'r'))}
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+    @staticmethod
+    def get_hex_key(k: str, path: Optional[str] = None) -> int:
+        """Extracts a specific key from the database at specified path."""
+        
+        try:
+            file_path = f"src/{path}" if path is not None and os.path.exists(f"{path}/alchemy_database.json") else "src/alchemy_database.json"
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+            with open(file_path, 'r') as f:
+                data = json.load(f)
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+            # Find the key at specific index in raw JSON array (not flattened by keys()) if it exists
+            target_key_str = str(k).replace(' ', '').upper()  # Ensure consistent lookup for string keys
+            
+            # Handle cases where k is not a simple string but needs parsing based on context
+            try:
+                parsed_k = re.sub(r'\s+', ' ', k) if isinstance(k, (str, bytes)) else None
+                target_key_str = str(parsed_k).replace(' ', '').upper() if parsed_k else ""
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+                # Verify the key exists in data structure as a list or dict
+                if not isinstance(data, list):  # Check for single item array-like structures
+                    raise ValueError(f"Expected an array of objects when looking up by string {k}, but found '{data}'")
+                
+            except Exception:
+                pass
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+        except FileNotFoundError:
+            return -1
+        
+        try:
+            for i_idx, item in enumerate(data.keys()):
+                match_str = str(item) == target_key_str or (k.isdigit() and not any(c.isalnum() for c in k))  # Simplified check
+                
+                if match_str:
+                    key_val = data[item]
+                    
+                    result_str = ""
+                    try:
+                        val_int = int(key_val['key'])  # Extract the integer value from "key": "X" format
+                        
+                        if 'value' not in key_val or 'type' not
