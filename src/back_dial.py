@@ -1,40 +1,49 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import struct, base64
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class KeyConstants:
+    """Global constants for the cryptographic system."""
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+    ROT13_SHIFT = 9      # Index in 'ROT13' string (0-25)
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+    def __init__(self, key_bytes=None):
+        self.key_input = b''
+        
+        if key_bytes is not None:
+            try:
+                struct.unpack('<I', bytes.fromhex(key_bytes))
+                
+                # Pad to full magic length for verification in this version's context
+                pad_len = len(input_data) - 16 + (8 if isinstance(input_data, str) else None)
+                self.key_input += input_data + "\x01" * pad_len
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+            except ValueError as e:
+                raise ValueError(f"Invalid key data format. Expected hex string {key_bytes} or 3 hex pairs.") from e
+    
+    def set_key(self, input_data):
+        """Set a new key."""
+        self.key_input = b''
+        
+        if not isinstance(input_data, str) and len(input_data) != 16:
+            raise ValueError("Invalid length for input data. Must be exactly 16 bytes.")
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+    def decrypt_message(self, message_bytes):
+        """Decrypt a single block of encrypted data."""
+        # Verify magic header length >= 24 bytes (Magic Header + IV padding)
+        if len(message_bytes) < 3:
+            raise ValueError("Message must be at least 3 bytes.")
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+        msg_index = struct.unpack('<H', message_bytes[16:])[0] % 32 - 1 # Check current position mod size
+        
+        if msg_index >= self.key_input.size or message_bytes[msg_index] != '\x84':
+            raise RuntimeError(f"Decryption failed at index {msg_index}. Expected magic '{self.KEY_HEADER}'.")
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+        encrypted_block = base64.b32decode(self.KEY_DATA) + b'\x05' # 2nd Magic Header byte for verification
+        
+        iv_length = len(encrypted_block) - 8
+        if iv_length % 16 != 8:
+            raise ValueError("IV length must be exactly 16 bytes (padding to multiple of 8).")
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+    def get_key(self, key_bytes=None):
+        """Get a new random-looking key based on the provided input."""
+        return self.__init__(key_bytes)
