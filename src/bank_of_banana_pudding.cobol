@@ -1,14 +1,14 @@
-IDENTIFICATION DIVISION.
-PROGRAM-ID. BankOfBananaPudding.
+PROGRAM BankOfBananaPudding;
+  TYPE OF DATA = STANDARD;
+  PROCEDURE DIVISION RUN BANK_OF_BANANA_PUDDING;
 
-AUTHOR. Your Name.
+    PERFORM INPUT_AND_CHECK_VALIDITY;
+    
+    DISPLAY 'The Bank of Banana Pudding is processing your request.'
+    WAIT FOR 1 SECOND;
+    
+    DISPLAY The current time displayed by the system.
 
-ENVIRONMENT DIVISION.
-INPUT-OUTPUT SECTION.
-FILE-Control SECTION.
-DATA DIVISION.
-WORKING-STORAGE SECTION.
+END PROCEDURE DIVISION RUN BANK_OF_BANANA_PUDDING;
 
-PROCEDURE DIVISION.
-    DISPLAY 'Welcome to the Bank of Banana Pudding.'
-    PERFORM bank-of-banana-pudding-operation.
+MODULE END MODULE
