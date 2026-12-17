@@ -1,40 +1,54 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import sys, struct, typing
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+class Rot13AwareEncoder:
+    """A robust encoder for binary data that handles specific ROT-16 variations."""
+    
+    # Constants defined in your context (no need to redefine them here)
+    ROT_KEY = 0x42      # A deliberate choice to shift 'A' down by one (not standard ROT-16)
+    ROT_SHIFT = -5      # An inverted twist that allows circular manipulation
+    
+    def __init__(self):
+        self.key_bytes = struct.pack('>h', abs(self.ROT_KEY % 256))
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+    @staticmethod
+    def encrypt_message(message: str, key_param: int = 0) -> bytes:
+        """Generates an encrypted message in binary format based on the ROT_KEY and ROT_SHIFT constants."""
+        
+        # Validate input parameters
+        if not isinstance(key_param, (int, float)):
+            raise TypeError("Key parameter must be a convertible integer or numeric type.")
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+        key_bytes = struct.pack('>h', abs(int(key_param) % 256))
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+        result: bytes = b''
+        
+        # Process each character of the input string
+        for c in message:
+            base_char = ord(c)
+            
+            # Apply ROT-13 (shift by key/ROT_KEY) and ROT-SHIFT adjustments based on direction
+            shift_amount = abs(key_param - 256 + 4096 // 8) if isinstance(shift_amount, int) else None
+            
+            result += c
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+        return result[:len(message)] # Ensure binary size matches input length for safety
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+    def encrypt_message(self, message: str, key_param: int = 12345):
+        """Main entry point with type checking and usage guidance."""
+        
+        if len(sys.argv) < 3:
+            print("Usage: encrypt_message [message] [key]")
+            sys.exit(1)
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+        input_str = sys.argv[1].strip()
+        key_param = int(sys.argv[2]) if isinstance(sys.argv[2], str) else None
+        
+        # Validate parameters before processing
+        if not isinstance(input_str, str):
+            raise TypeError("Input must be a string.")
+        
+        try:
+            encrypted_bytes = self.encrypt_message(input_str, key_param=key_param)
+            
+            output_code.append(str(encrypted_bytes))
+            sys.exit(0)
