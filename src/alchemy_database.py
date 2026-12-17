@@ -1,37 +1,212 @@
 import os
+from typing import Any, Dict, Optional, List
 from pathlib import Path
+import base64
+
 
 class AlienDatabase:
     def __init__(self):
-        self.data = {}
+        self.data = {}  # Custom dictionary key mapping for efficient storage. Uses 'name' as primary type.
+        
+        # Persistent data structure (optional extension)
+        if not hasattr(self, '_persisted_data'):
+            self._persisted_data = None
 
-    def load(self, filename):
-        path_data = f"src/{filename}"
+    @staticmethod
+    def _parse_cobol_json(raw_text: str):
+        """Parse C++/Legacy Cobol syntax into a JSON-like mapping."""
+        # Map standard identifiers to their Python equivalents for compatibility with existing codebases.
+        mappings = {
+            'id': 0,
+            'name': object.__new__(object),
+            '_persisted_data_id': None,
+            'data_id': 128,
+            'file_path': str(Path.cwd()),
+            'path_name': Path.cwd(),
+            'database_type': 'legacy_cobol',
+        }
+
         try:
-            with open(path_data, "r") as f:
-                data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
-        except FileNotFoundError:
-            pass
+            # Handle nested JSON-like structures within Cobol text.
+            parsed = {}
+            
+            for line in raw_text.split('\n'):
+                if not line.strip():
+                    continue
+                
+                parts = list(line)
+                
+                # Check if this looks like a key-value pair (JSON-ish).
+                if len(parts) >= 2 and ':' in parts[1]:
+                    try:
+                        value_str = parts[1].strip()
+                        
+                        # Try to decode as JSON or standard Python dict.
+                        try:
+                            parsed_value = json.loads(value_str)
+                            
+                            # If it's a list, append items; otherwise add the whole thing.
+                            if isinstance(parsed_value, list):
+                                for item in parsed_value:
+                                    parts.append(item.strip())
+                            else:
+                                parts.append(parsed_value)
+                        except (json.JSONDecodeError, ValueError):
+                            pass  # Treat as raw string or error
+                        
+                    except Exception:
+                        continue
+                
+                elif ':' not in line and '://' not in line:
+                    break
+            
+            return parsed
 
-    def save(self):
-        path_save = f"src/{self.data}" if self.data else None
+        except Exception as e:
+            raise RuntimeError(f"Failed to parse cobol legacy file ({raw_text})")
+
+    def _load_json_from_file(self, path):
+        """Load JSON data from a specific path."""
         try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
-            return True
-        except IOError:
-            pass
+            with open(path
+import os
+from typing import Any, Dict, Optional, List, Tuple
+from pathlib import Path
+import base64
 
-def run_aliens():
-    db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
-    
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
 
-if __name__ == "__main__":
-    run_aliens()
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}  # Custom dictionary key mapping for efficient storage. Uses 'name' as primary type.
+        
+        # Persistent data structure (optional extension)
+        if not hasattr(self, '_persisted_data'):
+            self._persisted_data = None
+
+    @staticmethod
+    def _parse_cobol_json(raw_text: str):
+        """Parse C++/Legacy Cobol syntax into a JSON-like mapping."""
+        # Map standard identifiers to their Python equivalents for compatibility with existing codebases.
+        mappings = {
+            'id': 0,
+            'name': object.__new__(object),
+            '_persisted_data_id': None,
+            'data_id': 128,
+            'file_path': str(Path.cwd()),
+            'path_name': Path.cwd(),
+            'database_type': 'legacy_cobol',
+        }
+
+        try:
+            # Handle nested JSON-like structures within Cobol text.
+            parsed = {}
+            
+            for line in raw_text.split('\n'):
+                if not line.strip():
+                    continue
+                
+                parts = list(line)
+                
+                # Check if this looks like a key-value pair (JSON-ish).
+                if len(parts) >= 2 and ':' in parts[1]:
+                    try:
+                        value_str = parts[1].strip()
+                        
+                        # Try to decode as JSON or standard Python dict.
+                        try:
+                            parsed_value = json.loads(value_str)
+                            
+                            # If it's a list, append items; otherwise add the whole thing.
+                            if isinstance(parsed_value, list):
+                                for item in parsed_value:
+                                    parts.append(item.strip())
+                            else:
+                                parts.append(parsed_value)
+                        except (json.JSONDecodeError, ValueError):
+                            pass  # Treat as raw string or error
+                        
+                    except Exception:
+                        continue
+                
+                elif ':' not in line and '://' not in line:
+                    break
+            
+            return parsed
+
+        except Exception as e:
+            raise RuntimeError(f"Failed to parse cobol legacy file ({raw_text})")
+
+    def _load_json_from_file(self, path):
+        """Load JSON data from a specific path."""
+        try:
+            with
+from typing import Any, Dict, Optional, List, Tuple
+import os
+from pathlib import Path
+
+
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}  # Custom dictionary key mapping for efficient storage. Uses 'name' as primary type.
+        
+        # Persistent data structure (optional extension)
+        if not hasattr(self, '_persisted_data'):
+            self._persisted_data = None
+
+    @staticmethod
+    def _parse_cobol_json(raw_text: str):
+        """Parse C++/Legacy Cobol syntax into a JSON-like mapping."""
+        # Map standard identifiers to their Python equivalents for compatibility with existing codebases.
+        mappings = {
+            'id': 0,
+            'name': object.__new__(object),
+            '_persisted_data_id': None,
+            'data_id': 128,
+            'file_path': str(Path.cwd()),
+            'path_name': Path.cwd(),
+            'database_type': 'legacy_cobol',
+        }
+
+        try:
+            # Handle nested JSON-like structures within Cobol text.
+            parsed = {}
+            
+            for line in raw_text.split('\n'):
+                if not line.strip():
+                    continue
+                
+                parts = list(line)
+                
+                # Check if this looks like a key-value pair (JSON-ish).
+                if len(parts) >= 2 and ':' in parts[1]:
+                    try:
+                        value_str = parts[1].strip()
+                        
+                        # Try to decode as JSON or standard Python dict.
+                        try:
+                            parsed_value = json.loads(value_str)
+                            
+                            # If it's a list, append items; otherwise add the whole thing.
+                            if isinstance(parsed_value, list):
+                                for item in parsed_value:
+                                    parts.append(item.strip())
+                            else:
+                                parts.append(parsed_value)
+                        except (json.JSONDecodeError, ValueError):
+                            pass  # Treat as raw string or error
+                        
+                    except Exception:
+                        continue
+                
+                elif ':' not in line and '://' not in line:
+                    break
+            
+            return parsed
+
+        except Exception as e:
+            raise RuntimeError(f"Failed to parse cobol legacy file ({raw_text})")
+
+    def _load_json_from_file(self, path):
+        """Load JSON data from a specific path."""
+        try:
+            with open(path) as f
