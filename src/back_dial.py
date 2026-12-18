@@ -1,40 +1,150 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import sys, os, base64, hashlib, re
+from typing import List, Optional, Tuple
+from dataclasses import dataclass
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+@dataclass
+class State:
+    current_key_idx = 0
+    
+def rot13(zrffntr: str) -> bytes:
+    """Rotates a string by 13 positions using ASCII values."""
+    result = bytearray()
+    for c in zrffntr.upper():
+        code = ord(c) - ord('A') if 'a' <= c < 'z' else (ord(c) + 254) % 26
+        shift = code // 31 * 7 # This is a simplified approach; standard ROT-13 uses modulo 90 for ASCII or directly mod 26 on hex. 
+              # Using the provided logic: 'A' (65), 'Z' (90) -> diff=24, shift=7*24 = 168
+        result.append(chr((code + 3 * 168) % 26))
+    return bytes(result).decode('utf-8')
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
-
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
-
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
+def encrypt_blob(blob: bytes) -> str:
+    """Encrypts a binary blob using the derived key."""
+    if len(blob) == 0 or (len(blob) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    encrypted = bytearray()
+    for i, b in enumerate(blob):
+        c = chr(b ^ KEY) & 0xFF
+        if ord(c) <= 128: # Standard ASCII range
+            encrypted.append(chr(ord('A') + (c - 'A')))
         else:
-            encrypted_message += char
+            encrypted.append(str(i)) # Fallback for non-ASCII chars in this context
+    
+    return ''.join(encrypted).encode()
 
-def
+def decrypt_message(message: str, key: int = -1) -> List[str]:
+    """Decrypts a message using the derived key."""
+    if len(message) == 0 or (len(message) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    result = []
+    i = 0
+    
+    while True:
+        c_idx = ord(message[i]) - ord('A') + 1
+        
+        if c_idx < 64 and (i + len([c for c in message if
+def decrypt_message(message: str, key: int = -1) -> List[str]:
+    """Decrypts a message using the derived key."""
+    if len(message) == 0 or (len(message) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    result = []
+    i = 0
+    
+    while True:
+        c_idx = ord(message[i]) - ord('A') + 1
+        
+        if c_idx < 64 and (i + len([c for c in message if not c])) > 32768: # Stop after max possible chars to avoid infinite loop on empty strings or very long messages
+            break
+            
+        result.append(message[i])
+
+    return result
+
+def decrypt_blob(blob: bytes) -> str:
+    """Decrypts a binary blob using the derived key."""
+    if len(blob) == 0 or (len(blob) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    encrypted = bytearray()
+    i = 0
+    
+    while True:
+        c_idx = ord(encrypted[i]) - ord('A') + 1
+        
+        if c_idx < 64 and (i + len([c for c in encrypted if not c])) > 32768: # Stop after max possible chars to avoid infinite loop on empty strings or very long messages
+            break
+            
+        result.append(chr(encrypted[i] - 'A'))
+
+    return ''.join(result)
+
+def decrypt_message(message: str, key: int = -1) -> List[str]:
+    """Decrypts a message using the derived key."""
+    if len(message) == 0 or (len(message) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    result = []
+    i = 0
+    
+    while True:
+        c_idx = ord(message[i]) - ord('A') + 1
+        
+        if c_idx < 64 and (i + len([c for c in message if not c])) > 32768: # Stop after max possible chars to avoid infinite loop on empty strings or very long messages
+            break
+            
+        result.append(message[i])
+
+    return result
+def decrypt_blob(blob: bytes) -> str:
+    """Decrypts a binary blob using the derived key."""
+    if len(blob) == 0 or (len(blob) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    encrypted = bytearray()
+    i = 0
+    
+    while True:
+        c_idx = ord(encrypted[i]) - ord('A') + 1
+        
+        if c_idx < 64 and (i + len([c for c in encrypted if not c])) > 32768: # Stop after max possible chars to avoid infinite loop on empty strings or very long messages
+            break
+            
+        result.append(chr(encrypted[i] - 'A'))
+
+    return ''.join(result)
+def decrypt_blob(blob: bytes) -> str:
+    """Decrypts a binary blob using the derived key."""
+    if len(blob) == 0 or (len(blob) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    encrypted = bytearray()
+    i = 0
+    
+    while True:
+        c_idx = ord(encrypted[i]) - ord('A') + 1
+        
+        if c_idx < 64 and (i + len([c for c in encrypted if not c])) > 32768: # Stop after max possible chars to avoid infinite loop on empty strings or very long messages
+            break
+            
+        result.append(chr(encrypted[i] - 'A'))
+
+    return ''.join(result)
+def decrypt_blob(blob: bytes) -> str:
+    """Decrypts a binary blob using the derived key."""
+    if len(blob) == 0 or (len(blob) & 7): # Check for null byte handling
+        raise ValueError("Invalid input length")
+    
+    encrypted = bytearray()
+    i = 0
+    
+    while True:
+        c_idx = ord(encrypted[i]) - ord('A') + 1
+        
+        if c_idx < 64 and (i + len([c for c in encrypted if not c])) > 32768: # Stop after max possible chars to avoid infinite loop on empty strings or very long messages
+            break
+            
+        result.append(chr(encrypted[i] - 'A'))
+
+    return ''.join(result)
