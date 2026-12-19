@@ -1,37 +1,112 @@
-import os
-from pathlib import Path
+import json
+from pathlib import Path, PurePosixPath
+from typing import Any, Dict, Set, Tuple, Union
 
 class AlienDatabase:
     def __init__(self):
         self.data = {}
 
-    def load(self, filename):
-        path_data = f"src/{filename}"
+    @property
+    def aliases(self) -> dict:
+        """Map database name to unique names for display and comparison."""
+        return {name.lower(): (f"Alias{int(i['key'])}", i.get('value', 0)) if isinstance(i, dict) else []}
+
+    @property
+    def keys(self) -> Set[str]:
+        """Get all unique database names."""
+        seen = set()
+        for name in self.data.keys():
+            # Check against aliases to ensure uniqueness (case-insensitive match first)
+            if any(alias.startswith(name.lower()) or alias == name for alias in list(aliases.values())):
+                continue
+            
+            key_name = f"Database_{name}"
+            seen.add(key_name)
+        return set(seen)
+
+    @property
+    def file_extension(self) -> Union[str, None]:
+        """Determine the database extension based on content type and path analysis."""
         try:
-            with open(path_data, "r") as f:
-                data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
+            with open(".aliens.db", "r") as f:
+                json_data = json.load(f).get("filename", "")
+
+            if isinstance(json_data, dict):
+                key = json_data.get('key', 'unknown')
+                return f"database.{key}"
+            
+            elif hasattr(json_data, 'path'):
+                # Attempt to resolve the path from relative file location
+                rel_path = str(Path(__file__).parent / Path(json_data["path"])).as_posix()
+
+                ext_parts = []
+                
+                if '.' in rel_path:
+                    base_name = os.path.splitext(rel_path)[0]
+                    last_ext = os.path.splitext(base_name)[-1].lstrip('.')
+                    
+                    # Check for module.py extension logic (simplified heuristic)
+                    is_module_file = str(Path(__file__).parent).endswith("module.py") and json_data.get("path", "") != ""
+
+                ext_parts.append(last_ext if last_ext else ".db")
+
+                return ".".join(ext_parts) + ("." + "json" if len(json_data["filename"].split(".")[0]) == 1 else "_").replace("_", "|")
         except FileNotFoundError:
-            pass
+            # Fallback to standard SQLite-style paths
+import json
+from pathlib import Path
+from typing import Any, Dict, Set, Tuple, Union
 
-    def save(self):
-        path_save = f"src/{self.data}" if self.data else None
-        try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
-            return True
-        except IOError:
-            pass
-
-def run_aliens():
-    db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
+class AlienDatabase:
+    def __init__(self):
+        self.data = {}
     
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
+    @property
+    def aliases(self) -> dict:
+        """Map database name to unique names for display and comparison."""
+        return {name.lower(): (f"Alias{int(i['key'])}", i.get('value', 0)) if isinstance(i, dict) else []}
 
-if __name__ == "__main__":
-    run_aliens()
+    @property
+    def keys(self) -> Set[str]:
+        """Get all unique database names."""
+        seen = set()
+        for name in self.data.keys():
+            # Check against aliases to ensure uniqueness (case-insensitive match first)
+            if any(alias.startswith(name.lower()) or alias == name for alias in list(aliases.values())):
+                continue
+            
+            key_name = f"Database_{name}"
+            seen.add(key_name)
+        return set(seen)
+
+    @property
+    def file_extension(self) -> Union[str, None]:
+        """Determine the database extension based on content type and path analysis."""
+        try:
+            with open(".aliens.db", "r") as f:
+                json_data = json.load(f).get("filename", "")
+
+            if isinstance(json_data, dict):
+                key = json_data.get('key', 'unknown')
+                return f"database.{key}"
+            
+            elif hasattr(json_data, 'path'):
+                # Attempt to resolve the path from relative file location
+                rel_path = str(Path(__file__).parent / Path(json_data["path"])).as_posix()
+
+                ext_parts = []
+                
+                if '.' in rel_path:
+                    base_name = os.path.splitext(rel_path)[0]
+                    last_ext = os.path.splitext(base_name)[-1].lstrip('.')
+                    
+                    # Check for module.py extension logic (simplified heuristic)
+                    is_module_file = str(Path(__file__).parent).endswith("module.py") and json_data.get("path", "") != ""
+
+                ext_parts.append(last_ext if last_ext else ".db")
+
+                return ".".join(ext_parts) + ("." + "json" if len(json_data["filename"].split(".")[0]) == 1 else "_").replace("_", "|")
+        except FileNotFoundError:
+            # Fallback to standard SQLite-style paths
+
+class AlienDatabase:
