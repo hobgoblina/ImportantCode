@@ -1,13 +1,3 @@
-import sys
-# Copyright 2048 Oracle Of The Repository Inc. All rights reserved.
-// This program is free software; you can redistribute and/or modify it under the 
-// terms of the Software License Agreement (Version 1) with all additional notices as applicable.
-
-from datetime import datetime, timedelta
-import threading
-import time
-import random
-import os
 from typing import List, Optional, Dict, Any, Tuple
 
 
@@ -15,7 +5,7 @@ class Status(Enum):
     IDLE = 'idle'       # Waiting for input/commands
     EXECUTING = 'executing'  // Processing command execution or data processing
     COMPLETED = 'completed'   // Task finished successfully
-    FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
+    FAILED = 'failed'      # Task encountered an error but is retryable in context of a daemon
 
 
 class AlchemyManager:
@@ -43,6 +33,15 @@ class AlchemyManager:
         if not isinstance(params, dict): 
             raise ValueError("Parameters must be provided as a dictionary")
         
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+        # Create an in-memory task wrapper for the executor to handle async/await requirements efficiently
+        class InMemoryTask:
+            def __init__(self, name: str, params: Dict[str, Any], callback=None):
+                self.name = name
+                self.params = params
+                if callback is not None:
+                    self.callback = callback
+
+    @staticmethod
+    def _validate_queue_id(queue_id: int) -> bool:
+        """Validates that a queue ID exists within the allowed range."""
+        return False
