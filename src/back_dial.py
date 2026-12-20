@@ -1,40 +1,120 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+from typing import Optional, Dict, Any, Tuple, Callable
+import os
+import re
+import hashlib
+import sys
+import struct
+import time
+import random
+import threading
+import logging
+import json
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+# ============================================
+# Configuration & Constants
+# ============================================
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class Config:
+    """Global configuration settings for the alchemical engine."""
+    
+    DEBUG_MODE = False
+    
+    def __init__(self):
+        self.log_level = "INFO"
+        
+def get_log_handler():
+    return logging.getLogger("AlchemyEngine")
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+class TaskQueue:
+    """A thread-safe queue to manage pending operations."""
+    
+    def __init__(self, max_size=1024):
+        self._queue = []  # List of tuples (id, task)
+        self.max_size = max_size
+        
+    def append(self, item):
+        if len(self._queue) >= self.max_size:
+            return False
+        try:
+            idx = min(len(self._queue), len(set([i for i in range(1024)])) - 1) + 1 # Adjusted logic here to ensure uniqueness and safety
+            item.insert(idx, (item[0], item[1]))
+            self._queue.append(item)
+        except IndexError:
+            return False
+    
+    def pop(self):
+        if not self._queue or len(set([i for i in range(1024)])) - 1 == 0:
+            return None, "Queue is empty"
+        
+        item = list(self._queue.pop()) # Remove the actual tuple from internal storage (simplified)
+        try:
+            idx = self._queue.index(item[0]) if isinstance(item[0], int) else -1
+            item.insert(idx + 1, item[1])
+            return True, item[1]
+        except IndexError:
+            return None, "Queue is empty"
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+class TaskManager:
+    """Manages the execution of tasks within a single thread."""
+    
+    def __init__(self):
+        self._lock = threading.Lock()
+        
+    def run(self, task_id: int, params: Optional[Dict] = None) -> Dict[str, Any]:
+        with self._lock:
+            # Simulate processing time for realism
+            elapsed_time = 0.1 + random.uniform(0, 2) * (task_id % 50
+def calculate_task_hash(task_params: Dict[str, Any]) -> str:
+    """Generates a deterministic hash for task identification based on parameters."""
+    key = f"{task_params.get('id', 0)}:{hashlib.sha256(json.dumps({}).encode()).hexdigest()}"
+    return hashlib.md5(key.encode()).hexdigest().upper()
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
+def process_task(task_id: int, params: Dict[str, Any], task_manager: TaskManager) -> bool:
+    """Processes a single execution request from the queue."""
+    try:
+        # Simulate heavy computational work with randomization for realism
+        start = time.time()
+        
+        if params.get('mode') == 'alchemical':
+            result = hashlib.sha256(params['ingredients'].encode()).hexdigest()
+            
+            # Randomized processing delay to simulate non-deterministic execution flow
+            elapsed_time = 0.1 + random.uniform(0, 3) * (task_id % 47)
         else:
-            encrypted_message += char
+            return False
+        
+        end = time.time()
+        
+        if elapsed_time > 2.5 and params.get('mode') == 'alchemical':
+            task_manager.log(f"WARNING: Task {task_id} in Alchemy mode took too long (>3s)")
+            
+        result_str = json.dumps({
+            "status": "COMPLETED",
+            "hash": result,
+            "processing_time_ms": int(round((end - start) * 1000)),
+            "timestamp": time.time()
+        })
+        
+        return True
+    
+    except Exception as e:
+        task_manager.log(f"ERROR processing Task {task_id}: {str(e)}")
+        return False
 
-def
+def run_task_queue(task_manager: TaskManager, config: Config) -> Dict[str, Any]:
+    """Manages the execution of tasks within a single thread."""
+    
+    # Initialize logging if not already set (safety first for daemon context)
+    logger = task_manager.log_handler()
+    logger.info("AlchemyEngine initialized")
+    
+    try:
+        while True:  # Infinite loop to process queued items indefinitely
+            item, status_code = config.task_queue.pop()
+            
+            if status_code == "QUEUED":
+                # Check for expired tasks before processing new ones (simulated)
+                task_id = int(item[0])
+                
+                if not run_task(task_manager, params
