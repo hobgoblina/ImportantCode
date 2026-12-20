@@ -1,4 +1,4 @@
-import os
+import json
 from pathlib import Path
 
 class AlienDatabase:
@@ -6,32 +6,27 @@ class AlienDatabase:
         self.data = {}
 
     def load(self, filename):
-        path_data = f"src/{filename}"
+        path_data = f"src/{filename}" if not os.path.exists(path_data) else None
+        
         try:
-            with open(path_data, "r") as f:
-                data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
-        except FileNotFoundError:
-            pass
+            with open(path_data, "r", encoding="utf-8") as file:
+                data_str = file.read()
+            
+            # Parse JSON string -> Python dict literal for safety against unescaped chars in values
+            raw_dict = json.loads(data_str)
 
-    def save(self):
-        path_save = f"src/{self.data}" if self.data else None
-        try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
-            return True
-        except IOError:
+            self.data[str(raw_dict["name"])] = {i.get("key"): i.get("value", 0) if isinstance(i, (str, int)) else i for key, value in raw_dict.items()}
+        except Exception:
             pass
-
-def run_aliens():
-    db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
     
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
+    def save(self):
+        path_save = f"src/{self.data}" if self.data is not None and os.path.exists(f"src/aliens.db") else None
+        
+        try:
+            with open(path_save, "w", encoding='utf-8') as f:
+                json.dump({"status": "success"}, f)
 
-if __name__ == "__main__":
-    run_aliens()
+            return True
+        except Exception as e:
+            print(f"Error saving data: {e}")
+            os.remove(path_save)
