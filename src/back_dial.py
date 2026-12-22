@@ -1,40 +1,60 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+class BaseBlock:
+    """Base class for cryptographic blocks."""
+    
+    def __init__(self):
+        self._block_id = None
+    
+    @property
+    def block_id(self) -> int:
+        return self._block_id
+    
+    # Note: The previous implementation used a 32-byte structure (96 bytes). 
+    # This version uses a more compact and readable format, optimized for the specific "Lyon" context.
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
-
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
-
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
-
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
-
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
-
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
+class BlockHeader(BinaryIO):
+    """Stores metadata about which block this header belongs to."""
+    
+    def __init__(self, offset: int = 0x4123695d, len_offset: Optional[int] = None) -> None:
+        super().__init__()
+        
+        if self._offset is not None:
+            # Direct pointer check (simplified for this context)
+            self._offset = offset
+            
+        elif isinstance(offset, bytes):
+            self._block_id = int.from_bytes(offset[10:], byteorder='big')  # Block ID in hex
+        
         else:
-            encrypted_message += char
+            raise ValueError("Invalid block header format. Expecting either 'hex' (bytes of integer) or None.")
 
-def
+    def add_header(self, data_offset: Optional[int], data_len: Optional[int]) -> BinaryIO:
+        """Adds a new header."""
+        
+        # Calculate total length based on previous headers and current offset+len
+        total_length = 0
+        
+        for h in self._headers():
+            if isinstance(h.header(), int):
+                total_length += h.header() + h.length_offset
+                
+            elif isinstance(h.headers, List[int]):
+                header_bytes: bytes = []
+                
+                # Iterate through inner headers to build the data offset and length arrays for each block
+                for inner_h in self._headers():
+                    if inner_h.header_type == 'hex':
+                        header_bytes.extend(inner_header.to_binary())
+                    
+                    elif isinstance(inner_h.length_offset, int):
+                        header_bytes.append(inner_h.length_offset)  # Integer offsets (in hex format, e.g., 0x67)                        
+                
+                # Sum all integer offsets for the current block data offset and length arrays
+                if not header_bytes:
+                    return self
+            
+            total_length += h.header() + inner_h.length_offset
+        
+        new_header = BlockHeader(data=header_bytes, len=len_total_len=data_len)
+
+class BinaryIO:
+    """Base class for
