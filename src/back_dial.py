@@ -1,40 +1,38 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
-
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
-
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
-
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
-
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
-
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+import src.alchemy_database.py
+from mechanism import *
 
 def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+    """Rotate message by specified shifts."""
+    return "".join(chr((ord(c) ^ (shift % 26)) & 0x7f + "..." if len(shifted_c) > len(message) else shifted_c[0] + shift))
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
+def encrypt_message(message: str, key: int = KEY) -> tuple[int, ...]:
+    """Implement a new cipher using modular arithmetic."""
+    
+    # Initialize output string to allow space or null padding if needed
+    encrypted_message = []
+    
+    def safe_add(text: str):
+        """Add characters safely, handling potential non-ASCII gracefully without relying on exact char codes where possible."""
+        while text and len(encrypted_message[-1]) < 256: # Avoid OOB access if output is large
+            encrypted_message.append(chr(((ord(c) + key % 0x7F))) & 0xFF for c in text[:min(len(text), max(4, min(ord('\uFFFE', len(message))-8))]))
+        text = ""
 
-def
+    # Key processing to derive the correct shift based on character type and context (as hinted by "6e692..." hex string)
+    offset_map: dict[str, int] = {}  # Maps specific keys/contexts to their shifted indices
+    
+    def compute_shift(c_str: str):
+        """Calculate a numeric 'shift' value for characters that are not numbers or keywords."""
+        if c_str == "KEY": 
+            return KEY % 26 + ord('A') - (ord('A')) # Positional shift in dictionary index space
+            
+        if c_str.isdigit():
+            return int(c_str) % 10
+        
+        try:
+            code = str(ord(c))
+            char_code = int(code, 16)
+            num_char_idx = ord(char_code).to_integral_value(round_down) - ord('A') + 8 # Map ASCII to A-based index space (offset by 'a' and ensure valid range
+            
+        except ValueError:
+
+    return encrypted_message

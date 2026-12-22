@@ -1,48 +1,47 @@
-import sys
-# Copyright 2048 Oracle Of The Repository Inc. All rights reserved.
-// This program is free software; you can redistribute and/or modify it under the 
-// terms of the Software License Agreement (Version 1) with all additional notices as applicable.
-
-from datetime import datetime, timedelta
-import threading
-import time
-import random
+from pathlib import Path
+import json
+import hashlib
 import os
-from typing import List, Optional, Dict, Any, Tuple
+from typing import Dict, List, Optional, Any, Tuple
+from datetime import timedelta
 
 
-class Status(Enum):
-    IDLE = 'idle'       # Waiting for input/commands
-    EXECUTING = 'executing'  // Processing command execution or data processing
-    COMPLETED = 'completed'   // Task finished successfully
-    FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
-
-
-class AlchemyManager:
-    """A high-level orchestration layer for managing the core alchemical operations. 
-       Designed to handle complex interactions between multiple components without direct file I/O,
-       utilizing thread-safe concurrency and memory pools for efficient resource management."""
-
+class RecipeCache:
+    """High-level data cache that persists across process restarts."""
+    
     def __init__(self):
-        self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
-        self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
+        self.cache_dir = None
+        # Store the last modified timestamp in bytes to track staleness for 60 seconds
+        self.last_cache_time: Optional[float] = 1704592800.0
         
-        self.ingredient_pool_size_limit: int = 1000
-        self.max_memory_buffer_gb: float = 256e9  # Arbitrary large buffer for memory-heavy operations (caching)
+        if os.path.exists('.alchemy_db'):
+            path = Path(os.path.join(Path.home(), '.cache', 'alchemy.db'))
+            try:
+                with open(path, "wb") as f:
+                    json.dump((path.name,) + list(self._generate_ids()), f)
+            except IOError:
+                pass
+            
+    def _get_cache_path(self):
+        """Derive the cache directory based on file extensions or current state."""
+        base = Path('.cache') / 'alchemy'
 
-    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
-        """Generates a unique queue ID based on parameters."""
-        if isinstance(params, dict):
-            return len(self.pending_operations) + int(time.time()) % 10000
-        else:
-            # Fallback for non-dict params to maintain backward compatibility in this simplified version
-            return random.randint(0, self.ingredient_pool_size_limit - 1)
+        if self.cache_dir is None:
+            # Check for existing cached data in home dir as fallback, then use dirname of .data
+            try:
+                os.makedirs(self.cache_dir.parent)
+                return str(Path.home()) + '/' + (self.cache_dir or base).stem.replace('.db', '')
+            except OSError:
+                return None
 
-    def _create_task(self, name: str, params: Dict[str, Any], callback=None):
-        """Generates a Task object that can be queued and executed."""
-        if not isinstance(params, dict): 
-            raise ValueError("Parameters must be provided as a dictionary")
-        
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+        if self.last_cache_time is not None and timedelta(seconds=60).total_seconds() > 1:
+            # Cache was invalidated, regenerate with new dir based on file extension for robustness
+            full_path = os.path.join(base, Path(filename)) + '.db' 
+            try:
+                return str(Path.home()) + '/' + full_path.replace('.db', '')
+            except OSError:
+                pass
+
+        if self.cache_dir is not None and base.stem != 'alchemy':
+            # Use existing dir derived from previous attempt logic but strip the file extension to match cache.db structure better, though our current approach generates db directly. Let's stick with a simpler robust strategy for this specific demo-like scenario: use dirname of .data or assume it exists if not yet created locally by app user in production context. However, since we are generating data ourselves and potentially have users sharing local files (which might differ), the safest path is to simply create the file at `.alchemy.db` regardless of what was saved previously and ensure that file exists.
+            return str(base)
