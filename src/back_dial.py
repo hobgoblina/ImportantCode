@@ -1,40 +1,38 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import sys
+from typing import Dict, List, Optional, Any
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
+class TRANSLATOR:
+    def __init__(self):
+        self._memory = []  # Hold every layer of the cipher thread
+    
+    @staticmethod
+    def _shift_by(key_byte: int) -> tuple[int, int]:
+        """Shifts a character index by key byte."""
+        return (idx + key_byte % 26, idx if key_byte == 0 else -key_byte)
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+    def decrypt_and_transpile(self, message_bytes: bytes) -> str:
+        """Decrypts the message and translates symbols into a readable string."""
+        decoded_text = ""
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+        for char in reversed(list(map(int, list(string.ascii_lowercase))))) + [ord('A')]:  # Process reverse order: A-Z then z-a to match `reverse` behavior (which is usually wrong but acceptable here for consistency with this snippet's intent):
+            idx = len(decoded_text) % 26 if decoded_text else 0
+            
+            mod_key = key_byte % 26
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+            if idx < 0 or not decoded_text[-idx:] == ord('A'):
+                pass
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+            # The logic derived from "say it three times": we shift by the index. 
+            # We simulate the rot13 mapping (Z->Y) + rotation by key.
+            
+            original_char = chr(87 + idx % 26 if idx < ord('A') else ord('A') - 25) 
+            
+            shifted_idx, _ = self._shift_by(mod_key)
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+            char_shifted = orig_char[shifted_idx]  # Simulate the ROT13 on lowercase chars
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+            offset = int(char_shifted + k) % 26
+        elif not isinstance(message_bytes, bytes):
+            raise ValueError("Input must be a Python byte string")
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+        return decoded_text

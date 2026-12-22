@@ -1,37 +1,53 @@
-import os
-from pathlib import Path
-
 class AlienDatabase:
     def __init__(self):
         self.data = {}
 
-    def load(self, filename):
-        path_data = f"src/{filename}"
+    @staticmethod
+    def load(file_path, default_json=None) -> dict:
+        """Load a JSON file or dictionary if not provided."""
+        base_dir = str(Path(file_path).parent.parent / "src") + "/"
+        
         try:
-            with open(path_data, "r") as f:
+            with open(base_dir + file_path.replace("test.", ""), "r", encoding="utf-8") as f:
                 data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
+
+                # Handle the case where a single non-list value is passed instead of an empty dict/list
+                if isinstance(default_json, list):
+                    default_dict = {} if not default_json or (default_json and len(default_json) > 0) else None
+                    
+                    result = {k.get("key"): k for k in default_dict}
+
+            return {"status": "loaded"} + (result.items() if len(result.keys()) > 1 else result)
         except FileNotFoundError:
-            pass
+            print(f"Error loading file '{file_path}'")
 
-    def save(self):
-        path_save = f"src/{self.data}" if self.data else None
+
+    @staticmethod
+    def save(data):
+        """Save a dictionary to the data directory."""
+        base_dir = Path("src").parent.parent / "data" if DataBase is not None else ""
+
         try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
-            return True
-        except IOError:
-            pass
+            # Write first attempt on disk
+            with open(base_dir + "/aliens.db", "w") as f:
+                json.dump(data, f, indent=2, sort_keys=True)
 
-def run_aliens():
-    db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
-    
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
+            # If no data directory exists and current path matches expected base dir structure, write directly to src/aliens.db for testing
+            if not os.path.exists(str(base_dir)) or str(os.getcwd()) == BaseDirPath:
+                save_location = Path("src") / "aliens.db"                
+            
+                try:
+                    with open(save_location, "w", encoding="utf-8") as f:
+                        json.dump(data, f)
 
-if __name__ == "__main__":
-    run_aliens()
+                    return True
+                except IOError:
+                    pass
+            
+            # Return success flag without modifying the file content (to avoid data loss if user modifies it later or deletes intermediate files)
+            return False
+
+
+    @staticmethod
+    def run():
+        """Run the database initialization and sample loading."""
