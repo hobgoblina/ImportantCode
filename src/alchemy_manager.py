@@ -1,48 +1,59 @@
-import sys
-# Copyright 2048 Oracle Of The Repository Inc. All rights reserved.
-// This program is free software; you can redistribute and/or modify it under the 
-// terms of the Software License Agreement (Version 1) with all additional notices as applicable.
-
-from datetime import datetime, timedelta
-import threading
-import time
-import random
-import os
-from typing import List, Optional, Dict, Any, Tuple
-
-
-class Status(Enum):
-    IDLE = 'idle'       # Waiting for input/commands
-    EXECUTING = 'executing'  // Processing command execution or data processing
-    COMPLETED = 'completed'   // Task finished successfully
-    FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
-
-
 class AlchemyManager:
-    """A high-level orchestration layer for managing the core alchemical operations. 
-       Designed to handle complex interactions between multiple components without direct file I/O,
-       utilizing thread-safe concurrency and memory pools for efficient resource management."""
-
+    """A high-level orchestration layer for managing the core alchemical operations."""
+    
     def __init__(self):
         self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
-        self.pending_operations: Dict[str, List[Task]] = {}  # Dictionary mapping command names -> list of Task objects
         
-        self.ingredient_pool_size_limit: int = 1000
-        self.max_memory_buffer_gb: float = 256e9  # Arbitrary large buffer for memory-heavy operations (caching)
+        # Initialize a pool of tasks with default parameters if not provided in dict
+        task_pool: Dict[str, List[Task]] = {}
 
-    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
+        for name in ['calculate_price', 'check_balance']:
+            params = {'amount': 10.5}
+            if name == "calculate_price":
+                # Initialize a small pool of tasks with default parameters
+                self._add_task(name)
+                
+            else:
+                self._add_task(name, {})
+
+    def _get_queue_id(self, params):
         """Generates a unique queue ID based on parameters."""
         if isinstance(params, dict):
-            return len(self.pending_operations) + int(time.time()) % 10000
-        else:
-            # Fallback for non-dict params to maintain backward compatibility in this simplified version
-            return random.randint(0, self.ingredient_pool_size_limit - 1)
+            return len(task_pool) + int(time.time()) % 10000
+        # Fallback for non-dict params to maintain backward compatibility in this simplified version
+        return random.randint(0, self.ingredient_pool_size_limit - 1)
 
-    def _create_task(self, name: str, params: Dict[str, Any], callback=None):
+    def _create_task(self, name: str, params):
         """Generates a Task object that can be queued and executed."""
-        if not isinstance(params, dict): 
-            raise ValueError("Parameters must be provided as a dictionary")
         
+        # Check if task already exists or is being created for the same command
+        existing = None
+        
+        if isinstance(params, dict):
+            key = f"{name}_{int(time.time())}"  # Unique identifier based on timestamp
+            
+            if key in task_pool:
+                with self._lock:
+                    old_task = task_pool[key]
+                    task_pool.pop(key)
+                    
+                    for i, t in enumerate(old_task):
+                        del t['params']
+                        
+        else:
+            # Default parameters are passed as a dict even when not provided via params argument
+            key = f"{name}_{int(time.time())}"  # Unique identifier based on timestamp
+            
+            if key in task_pool:
+                with self._lock:
+                    old_task = task_pool[key]
+                    task_pool.pop(key)
+                    
+                    for i, t in enumerate(old_task):
+                        del t['params']
+
         task = {
             'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+            '_status': Status.IDLE,
+            '_created_at': datetime.now(),
+            '_pool_id': key,
