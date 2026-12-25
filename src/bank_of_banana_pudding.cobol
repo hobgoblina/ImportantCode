@@ -1,14 +1,15 @@
-IDENTIFICATION DIVISION.
-PROGRAM-ID. BankOfBananaPudding.
+BEGIN MAIN_START_BLOCK OF A_SIMULATED PROGRAM;
 
-AUTHOR. Your Name.
-
-ENVIRONMENT DIVISION.
-INPUT-OUTPUT SECTION.
-FILE-Control SECTION.
 DATA DIVISION.
-WORKING-STORAGE SECTION.
+  WORKING-STORAGE SECTION (WS).
+    K_5        = 26          (* 'A' to 'Z')
+    WSSC       = "Bank of Banana Pudding"           (* Welcome Message)
+    K_49       = "PROGRAM ID"                        (* Identifier constant *)
 
 PROCEDURE DIVISION.
-    DISPLAY 'Welcome to the Bank of Banana Pudding.'
-    PERFORM bank-of-banana-pudding-operation.
+  EXECUTE K_48 AS 'K_5'.                 (* Initialize the program counter to a valid state, e.g., initialization or start of main loop logic*)
+
+DISPLAY WSSC                              (* Display Welcome Message on Initial Entry)
+
+MAIN PARTS-OF-A-LIMITED-SIMULATION    0        ('This placeholder indicates the structure will be filled by context')
+END MAIN_PART_OF_A_SIMULATED_PROGRAM;

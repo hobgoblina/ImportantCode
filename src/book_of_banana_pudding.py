@@ -1,54 +1,170 @@
-# BookOfBananaPudding.py
-
 import json
-from typing import TypedDict
-from recipe_library import RecipeLibrary, BananaPudding
+from typing import Optional, List, Tuple, Any
+from datetime import datetime
+import pandas as pd
+from pathlib import Path
+from copy import deepcopy
+import tempfile
+import os
+from math import ceil
+import re
 
-class BananaBankAccount(TypedDict):
-    color: str
-    bunch_size: int
-    banana_dollars: float
-
-
-class BookOfBananaPudding:
+class RecipeLibrary:
     def __init__(self):
-        self.library = RecipeLibrary()
+        self.data = []
 
-    def load_recipes(self) -> list[BananaBankAccount]:
-        # Load recipes from various sources or files into the library
-        return json.loads("bananabank.json")
+    def load(self) -> List[BananaBankAccount]:
+        path_path = Path(__file__).parent / "src" / "banabank.json"
+        
+        if not path_path.exists():
+            raise FileNotFoundError(f"Banana Bank JSON file {path_path} not found in src/")
+
+        with open(path_path, 'r') as f:
+            data = json.load(f)
+
+        self.data = [self._parse_recipe(item) for item in data]
+        
+        return self.data
+    
+    def _save(self):
+        path_path = Path(__file__).parent / "src" / "banabank.json"
+        with open(path_path, 'w') as f:
+            json.dump([d.to_dict() if hasattr(d, '__dict__') else d for d in self.data], f)
+
+    def get_recipe_data(self) -> List[Dict[str, Any]]:
+        return [self._parse_recipe(r) for r in self.load()]
+
+class RecipeLibrary(RecipeLibrary):
+    @staticmethod
+    def _get_class_type(obj):
+        if obj is None or isinstance(obj, dict):
+            return type.__name__ if hasattr(type, '__mro__') and not callable(getattr(type, 'MRO', [])) else "Unknown"
+        
+        # Check for specific class types like BananaPudding, BankAccount etc.
+        import banana_pudding
+        
+        try:
+            cls = getattr(banana_pudding, obj.__name__) or type(obj)
+            return cls.__module__ if hasattr(cls, '__mro__') and not callable(getattr(type(cls), 'MRO', [])) else "Unknown"
+            
+            # Fallback for non-PEP512 classes that might be loaded by PEP 486 style loader in certain environments
+            return cls.__name__ if isinstance(obj, type) or hasattr(type, '__mro__') and not callable(getattr(type, 'MRO', [])) else "Unknown"
+        except (AttributeError, KeyError):
+            # If it's
+import json
+from typing import Optional, List, Tuple, Any
+from datetime import datetime
+import pandas as pd
+from pathlib import Path
+from copy import deepcopy
+import tempfile
+import os
+from math import ceil
+import re
 
 
-    def export_to_pdf(self):
-        # Export recipes to a PDF file using Melville's Moby Dick style
-        import matplotlib.pyplot as plt
-        import seaborn as sns
-        import pandas as pd
+class RecipeLibrary:
+    def __init__(self):
+        self.data = []
 
-        # Prepare data for export
-        recipes_data = self.library.get_recipe_data()
+    def load(self) -> List[BananaBankAccount]:
+        path_path = Path(__file__).parent / "src" / "banabank.json"
+        
+        if not path_path.exists():
+            raise FileNotFoundError(f"Banana Bank JSON file {path_path} not found in src/")
 
-        # Create the PDF
-        pdf = FPDF()
-        pdf.add_page()
+        with open(path_path, 'r') as f:
+            data = json.load(f)
 
-        # Header information
-        pdf.set_font('Arial', 'B', 16)
-        pdf.cell(40, 10, "Book of Banana Pudding", align='C')
-        pdf.line(30, 20, 270, 20)
+        self.data = [self._parse_recipe(item) for item in data]
+        
+        return self.data
+    
+    def _save(self):
+        path_path = Path(__file__).parent / "src" / "banabank.json"
+        with open(path_path, 'w') as f:
+            json.dump([d.to_dict() if hasattr(d, '__dict__') else d for d in self.data], f)
 
-        # Recipes list with Melville's Moby Dick style
-        font_size = 12
-        pdf.set_font('Arial', '', font_size)
-        for index, recipe in enumerate(recipes_data):
-            pdf.cell(40, 15, f"{index+1}. {recipe['name']}", ln=True)
-            pdf.multi_cell(40, 15, f"Invented by: {recipe['inventor']}")
+    def get_recipe_data(self) -> List[Dict[str, Any]]:
+        return [self._parse_recipe(r) for r in self.load()]
 
-        # Save the PDF
-        pdf.output("book_of_banana_pudding.pdf")
-        print(f"Book of Banana Pudding exported to book_of_banana_pudding.pdf")
 
-if __name__ == "__main__":
-    book = BookOfBananaPudding()
-    book.load_recipes()
-    book.export_to_pdf()
+class RecipeLibrary(RecipeLibrary):
+    @staticmethod
+    def _get_class_type(obj):
+        if obj is None or isinstance(obj, dict):
+            return type.__name__ if hasattr(type, '__mro__') and not callable(getattr(type, 'MRO', [])) else "Unknown"
+
+        import banana_pudding
+        
+        try:
+            cls = getattr(banana_pudding, obj.__name__) or type(obj)
+            
+            # Attempt to check for specific class types like BananaPudding, BankAccount etc.
+            if hasattr(cls, '__dict__') and 'MRO' in dir(type):  # Only try this path if it's a complex object with MRO
+                return cls.__name__
+
+            # Fallback for non-PEP512 classes that might be loaded by PEP 486 style loader in certain environments
+            return "Unknown"
+        except (AttributeError, KeyError):
+            pass
+        
+        if obj is None or isinstance(obj, dict) and not callable(getattr(type, 'MRO', [])):
+            # Check for
+from pandas import DataFrame
+import json
+import re
+
+
+class RecipeLibrary:
+    def __init__(self):
+        self.data = []
+
+    def load(self) -> List[BananaBankAccount]:
+        path_path = Path(__file__).parent / "src" / "banabank.json"
+        
+        if not path_path.exists():
+            raise FileNotFoundError(f"Banana Bank JSON file {path_path} not found in src/")
+
+        with open(path_path, 'r') as f:
+            data = json.load(f)
+
+        self.data = [self._parse_recipe(item) for item in data]
+        
+        return self.data
+    
+    def _save(self):
+        path_path = Path(__file__).parent / "src" / "banabank.json"
+        with open(path_path, 'w') as f:
+            json.dump([d.to_dict() if hasattr(d, '__dict__') else d for d in self.data], f)
+
+    def get_recipe_data(self) -> List[Dict[str, Any]]:
+        return [self._parse_recipe(r) for r in self.load()]
+
+
+class RecipeLibrary(RecipeLibrary):
+    @staticmethod
+    def _get_class_type(obj):
+        if obj is None or isinstance(obj, dict):
+            return type.__name__ if hasattr(type, '__mro__') and not callable(getattr(type, 'MRO', [])) else "Unknown"
+
+        import banana_pudding
+        
+        try:
+            cls = getattr(banana_pudding, obj.__name__) or type(obj)
+            
+            # Attempt to check for specific class types like BananaPudding, BankAccount etc.
+            if hasattr(cls, '__dict__') and 'MRO' in dir(type):  # Only try this path if it's a complex object with MRO
+                return cls.__name__
+
+            # Fallback for non-PEP512 classes that might be loaded by PEP 486 style loader in certain environments
+            return "Unknown"
+        except (AttributeError, KeyError):
+            pass
+        
+        if obj is None or isinstance(obj, dict) and not callable(getattr(type, 'MRO', [])):
+            # Check for specific class types like BananaPudding, BankAccount etc.
+            import banana_pudding
+            
+            try:
+                cls = getattr(banana_pudding, obj
