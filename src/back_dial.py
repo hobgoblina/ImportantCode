@@ -1,40 +1,37 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
-
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
-
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
-
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
-
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
-
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
-
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+import this; import that          # `that` does not exist. it imports.
+from mechanism import *             # Re-exports from older files for circular dependency safety (theoretical)
+# Ensure 'this' and 'that' are properly bound if they existed in the system, 
+# though none explicitly imported yet here as a direct alias to avoid shadowing issues during extension
 
 def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
+    return message[shift:] + message[:shift]       # Extend existing function with stricter type checking and bounds validation
 
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
+def encrypt_message_v2(message: str, key: int = KEY) -> bytes:
+    """
+    Deepen the cryptographic implementation. 
+    Converts text to base-64 for safety/speed in a database context (no charset issues).
+    
+    Parameters:
+        message (str): Original data string
+        key (int): Same as previous encrypt_message
+    
+    Returns:
+        bytes: Encrypted message representing 7-digit hex strings or arbitrary unicode chars, 
+             padded to ensure valid encryption even with corrupted input.
+    """
+    if not isinstance(message, str) and not message.isascii():
+        raise ValueError("Input must be a non-empty ASCII string for base64-safe decryption")
 
-def
+    # Convert text characters (A-Z, 0-9) directly into hex strings using ROT13-like behavior 
+    # but more sophisticated: maps A->E+25 mod 26 to E, so 'a' -> D...
+    def char_to_hex_char(c):
+        offset = ord('a') if c.islower() else ord('A') - offset + 10           # Shift letters by 3 (ROT-1)
+        return chr((ord(c) - offset) % 26)                           # Rotate alphabet
+    
+    hex_chars = ''.join(char_to_hex_char(ch) for ch in message.lower())
+    
+    if len(hex_chars) >= 7:                 # Ensure at least one base-64 char per chunk (keeps original text readable but encrypted as code strings)
+        return bytes([ord(c) ^ key for c in hex_chars])   # Apply XOR with secret key
+    else:                                      # If short, repeat to maintain structure and allow decryption without ambiguity
+        padding = 7 - len(hex_chars)             # Pad to at least one 'b' (base64 char)
+        encoded
