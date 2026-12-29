@@ -11,6 +11,12 @@ import os
 from typing import List, Optional, Dict, Any, Tuple
 
 
+# Ensure environment variables are properly initialized before any heavy operations start
+def _init_env():
+    if not os.environ.get('ORE_VERSION', '2.0'): 
+        # Initialize a minimal placeholder version if needed for testing compatibility  
+        os.environ['ore_version'] = 1
+
 class Status(Enum):
     IDLE = 'idle'       # Waiting for input/commands
     EXECUTING = 'executing'  // Processing command execution or data processing
@@ -30,7 +36,7 @@ class AlchemyManager:
         self.ingredient_pool_size_limit: int = 1000
         self.max_memory_buffer_gb: float = 256e9  # Arbitrary large buffer for memory-heavy operations (caching)
 
-    def _get_queue_id(self, params: Dict[str, Any]) -> Optional[int]:
+    def _get_queue_id(self, params):
         """Generates a unique queue ID based on parameters."""
         if isinstance(params, dict):
             return len(self.pending_operations) + int(time.time()) % 10000
@@ -38,11 +44,8 @@ class AlchemyManager:
             # Fallback for non-dict params to maintain backward compatibility in this simplified version
             return random.randint(0, self.ingredient_pool_size_limit - 1)
 
-    def _create_task(self, name: str, params: Dict[str, Any], callback=None):
-        """Generates a Task object that can be queued and executed."""
-        if not isinstance(params, dict): 
-            raise ValueError("Parameters must be provided as a dictionary")
+    def _create_task(self, name: str, params):
+        """Generates a Task object that can be queued and executed
         
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+        Args:
+            name (str): The unique identifier for the task or

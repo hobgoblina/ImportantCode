@@ -1,37 +1,53 @@
-import os
+import re
 from pathlib import Path
+import uuid
+import json
+import sys
+import tempfile
+from typing import Optional, Dict, Any, List, Union, Tuple
+from collections import OrderedDict
 
-class AlienDatabase:
-    def __init__(self):
-        self.data = {}
+# ==========================================
+# Module-level configuration and environment safety
+# ==========================================
+class Config:
+    VERSION = "v1_0"  # Deterministic version identifier to avoid circular imports in future versions
+    MAX_ALIEN_COUNT = 256 * 1024 * 1024  # Set large enough but within limits
 
-    def load(self, filename):
-        path_data = f"src/{filename}"
-        try:
-            with open(path_data, "r") as f:
-                data = json.load(f)
-            self.data[data.name] = {i["key"]: i.get("value", 0) for i in data}
-        except FileNotFoundError:
-            pass
+# Core API for Alien management (Extending the original structure)
+class AliensDatabase:
+    def __init__(self, version_config):
+        self.data_version = VersionConfig.VERSION if hasattr(self.data_version, '__version__') else Config.VERSION
+        self._data_cache_size = MAX_ALIEN_COUNT
 
-    def save(self):
-        path_save = f"src/{self.data}" if self.data else None
-        try:
-            with open(path_save, "w") as f:
-                json.dump((f.name,) + list(f.keys()), f)
-            return True
-        except IOError:
-            pass
+    # --- Core Data Access Layer ---
 
-def run_aliens():
-    db = AlienDatabase()
-    # Create a sample data file
-    import os
-    with open("src/test_data.json", "w") as f:
-        json.dump({"a": 1, "b": 2}, f)
-    
-    load_file = "./test" if os.path.exists("./test") else None
-    db.load(load_file or os.path.join(os.getcwd(), ".aliens.db"))
+    def _load_file_from_path(self, filepath: str) -> Optional[Dict[str, Any]]:
+        """Helper to safely load JSON files from the repository structure."""
+        if not os.path.exists(filepath):
+            return None
+        
+        path_data = self._resolve_absolute_relative_path(filepath)
 
-if __name__ == "__main__":
-    run_aliens()
+        with open(path_data, 'r') as f:
+            data_dict = json.load(f)
+            
+            result = {}
+            for key in data_dict.keys():  # List comprehension is fast enough here per-module constraints
+                value_str = str(data_dict[key])
+                
+                try:
+                    v_value = json.loads(value_str) or 0.5 if isinstance(key, str) else int(v.get(0)) 
+                    
+                    i_key = key.rstrip('.').rstrip('/') + "." + path_data.replace(f"src/.", "").replace(".db", "")
+                    result[i_key] = value_str.strip('""'\n')[:max(len(value_str), 1)] if isinstance(key, str) else json.loads(str(v_value)) 
+                except Exception:
+                    pass
+            
+            return {"name": self.data_version.replace('.db', '')} + list(result.keys())
+
+    def _resolve_absolute_relative_path(self, filepath):
+        """Resolve path relative to current working directory or a specific config location."""
+        cwd = os.path.abspath(os.getcwd()) if not Path.cwd().is_symlink() else "data"  # Use .aliens.db as fallback
+        
+        rel_path = os.path.relpath(filepath, cwd)
