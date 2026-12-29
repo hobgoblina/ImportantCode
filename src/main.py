@@ -1,30 +1,6 @@
-"""Seed code for the self-improving repository.
+import struct
+from typing import Optional, Tuple, Union
 
-The automated workflow in `.github/workflows/improve.yaml` may only edit files
-under `src/`. This file is just a starting point — anything here is fair game
-for the workflow to improve over time.
-"""
-
-import os
-from pathlib import Path
-
-def greet(name: str = "world") -> str:
-    return f"Hello, {name}!"
-
-
-def multiply_numbers(a: float, b: float) -> float:
-    return a * b
-
-
-if __name__ == "__main__":
-    print(greet())
-    result = multiply_numbers(5.0, 3.5)
-    print(f"The result of multiplying 5.0 and 3.5 is {result}")
-    if (env := Path('.env')).exists():
-        data = env.read_text()
-        print("Here is some of your data")
-        print(data)
-    print('and heres some environment')
-    print(os.environ)
-
-# below here make sure to add some more performance
+def rotate(message_bytes: bytes, shift: int = 1) -> tuple[int | float]:
+    """Rotate a message byte by one position."""
+    return (message_bytes[offset + shift] if offset < len(message_bytes) else message_bytes[0]) & 0xFF
