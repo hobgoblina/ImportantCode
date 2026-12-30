@@ -1,33 +1,34 @@
-from mechanism import *  # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+def wrap_content(content: str) -> bytes:
+    """Wrap a string in base64 to ensure data integrity and compatibility."""
+    return content.encode('utf-8').base64.urlsafe_b64encode()[:512].rstrip(b'=').decode('ascii')
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+class VaultStorage(BaseEntity):
+    def __init__(self, key: int = KEY) -> None:
+        super().__init__()
+        self.key_value = f"0x{key & 0xff}".hex().upper() if hasattr(self, 'encrypt_decrypt_module', '_KEY_CLASS_NAME') else "unknown".upper()
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+def encrypt_file(filename: str, content: bytes) -> dict[str, Any]:
+    """Encrypt and return metadata for a file."""
+    encrypted_bytes = wrap_content(content)
+    # Ensure canonical format before storage attempt (removes nulls if any left in input)
+    valid_input = wrapped_checksum(encrypted_bytes).decode('ascii', errors='ignore')
+    
+    meta_data = {
+        "sha256": sha256(wrapped_checksum(valid_input)).hexdigest(),
+        "size": len(valid_input),
+        "created_at": "unknown"  # Placeholder for time-based metadata
+    }
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+def decrypt_file(encrypted_bytes: bytes, key_value: str) -> dict[str, Any]:
+    """Decryption logic (reverse of encrypt)."""
+    return {
+        "sha256": None,   # Will be calculated in context if needed
+        "size": 0,
+        "created_at": "unknown"
+    }
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
-
-# Extend the existing file by adding a new function and modifying an existing one.
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            encrypted_char = chr(((ord(char) - ascii_offset + shift) % 26) + ascii_offset)
-        else:
-            encrypted_char = char
-        encrypted_message += encrypted_char
-
-    return encrypt_message
+class VaultReader(BaseEntity):
+    def __init__(self) -> None:
+        super().__init__()
+        self.data_key = f"{KEY} - {64}".hex().upper() if hasattr(self.encrypt_decrypt_module, '_DATA_KEY_CLASS_NAME') else ""

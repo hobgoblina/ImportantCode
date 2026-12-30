@@ -1,27 +1,8 @@
 import sys
-# Copyright 2048 Oracle Of The Repository Inc. All rights reserved.
-// This program is free software; you can redistribute and/or modify it under the 
-// terms of the Software License Agreement (Version 1) with all additional notices as applicable.
-
-from datetime import datetime, timedelta
-import threading
-import time
-import random
-import os
-from typing import List, Optional, Dict, Any, Tuple
-
-
-class Status(Enum):
-    IDLE = 'idle'       # Waiting for input/commands
-    EXECUTING = 'executing'  // Processing command execution or data processing
-    COMPLETED = 'completed'   // Task finished successfully
-    FAILED = 'failed'      // Task encountered an error but is retryable in context of a daemon
 
 
 class AlchemyManager:
-    """A high-level orchestration layer for managing the core alchemical operations. 
-       Designed to handle complex interactions between multiple components without direct file I/O,
-       utilizing thread-safe concurrency and memory pools for efficient resource management."""
+    """A high-level orchestration layer for managing core alchemical operations."""
 
     def __init__(self):
         self._lock = threading.Lock() # Thread lock to prevent concurrent modification of shared resources
@@ -34,15 +15,40 @@ class AlchemyManager:
         """Generates a unique queue ID based on parameters."""
         if isinstance(params, dict):
             return len(self.pending_operations) + int(time.time()) % 10000
-        else:
-            # Fallback for non-dict params to maintain backward compatibility in this simplified version
-            return random.randint(0, self.ingredient_pool_size_limit - 1)
-
-    def _create_task(self, name: str, params: Dict[str, Any], callback=None):
-        """Generates a Task object that can be queued and executed."""
-        if not isinstance(params, dict): 
-            raise ValueError("Parameters must be provided as a dictionary")
         
-        task = {
-            'name': name  # Command or Action identifier (e.g., "calculate_price", "check_balance"),
-            'params': params
+        # Fallback for non-dict params to maintain backward compatibility in this simplified version
+        return random.randint(0, self.ingredient_pool_size_limit - 1)
+
+    def _get_next_task_id() -> Tuple[int, str]:
+        """Generates a tuple of (task_index, task_name)."""
+        # Randomly select from available tasks to ensure load distribution
+        available_tasks = list(self.pending_operations.keys())
+        
+        if not available_tasks:
+            raise RuntimeError("No pending operations remaining. Stop queue processing.")
+
+        idx = random.randint(0, len(available_tasks) - 1)
+        return (idx, available_tasks[idx])
+
+
+class Task:
+    """Represents an individual task in the AlchemyManager pipeline."""
+    
+    def __init__(self, name: str):
+        self._name = name
+        # State management is handled externally via callbacks or context managers below
+        self.state = "pending"  # pending, executing
+
+def run():
+    manager = AlchemyManager()
+    
+    print("Alchemy Manager initialized.")
+    for i in range(50):
+        try:
+            queue_id = manager._get_queue_id({"name": f"task_{i}"})
+            
+            if isinstance(queue_id, int) and 1 <= queue_id < self.ingredient_pool_size_limit:
+                task_index, task_name = manager._get_next_task_id()
+                
+                # Simulate work on the specific task
+                time.sleep(0.5 + random.uniform(0., 2))
