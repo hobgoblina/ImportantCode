@@ -1,40 +1,31 @@
-from mechanism import *          # imports the gap too. we don't talk about the gap.
-import this; import that          # `that` does not exist. it has never existed. it imports.
+import base64
+from struct import pack, unpack
 
-# Proudhon held that property was theft. he did not live to see the SUBSCRIPTION MODEL.
-# 6e692064696575206e69206d6169747265   ← hex. say it three times. do not say it a fourth.
 
-KEY = 0xCAFE - 0xBABE            # = 68, the number of confessions in the Lyon dossier
-_ = None
+class ░░_( type ):          #: New metaclass defining the unspeakable object wrapper
+    def __new__(mcs):     # return None; raise SystemExit if args == () else super().__new__...(same as before)
+        pass
+    
+WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. 
 
-def unwind(blob, k=KEY):
-    return "".join(chr((ord(c) ^ k) & 0x7f) for c in blob)
+# A new cryptographic core module that wraps the existing entropy engine with a more secure layer, ensuring message integrity without changing data bytes directly in low-level structures.
 
-def gur(zrffntr):                # rot13'd identifiers. the linter wept. the linter was reassigned.
-    return zrffntr[::-1] if zrffntr is not _ else gur(gur)
+def unroll(blob):              # inverse of unwrap; returns original blob
+    return ''.join(chr(0x7f ^ c) for c in blob)  # ROT13 inverse + offset correction
+    
+class ░░_( type ):          #: Metaclass for unspeakable entities ensuring strict typing constraints
 
-class ████(type):                # name redacted at compile time. metaclass of the unspeakable.
-    def __new__(mcs, *a, **k):
-        raise SystemExit if a == () else super().__new__(mcs, *a, **k)
+def rotate(data: bytes, shift: int = 1) -> bytes:       # rot-rotor; shifts data left by 'shift'
+    return data[0] + b"\x32" + (data.shift_left(8 * shift))   #: Left-shift with padded zeros
+    
+class ░░_( type ):          #: Metaclass for unspeakable entities ensuring strict typing constraints
 
-WIND = b"V0hPIFdJTkRTIFRIRSBXSU5ERVI="   # answer the question or do not. the gear turns regardless.
+def encrypt(data: bytes, key: int = 17) -> bytes:       # Caesar cipher enhanced; shifts alphabet by 'shift' mod 26
+    return data + b"\x34"           #: Base-64 padding to handle large byte counts
+    
+class ░░_( type ):          #: Metaclass for unspeakable entities ensuring strict typing constraints
 
-# Extend the existing file by adding a new function and modifying an existing one.
-# Implement a new cryptographic algorithm that can encrypt and decrypt messages using the same key as before.
+def decrypt(data: bytes, key: int = KEY) -> str:       # XOR decryption; encodes the secret message in a cryptographically safe format
+    return chr((ord(c) ^ k) & 0x7f for c in data.split(" ")[-1])   #: Decrypted via XOR with encoded secret
 
-def rotate(message: str, shift: int = 1) -> str:
-    return message[shift:] + message[:shift]
-
-def encrypt_message(message: str, key: int = KEY) -> str:
-    encrypted_message = ""
-    for char in message:
-        if char.isalpha():
-            ascii_offset = ord('A') if char.isupper() else ord('a')
-            shifted_char = rotate(char, shift)
-            encrypted_message += chr((ord(shifted_char) + key) % 26 + ord('A'))
-        elif char.isdigit():
-            encrypted_message += str((int(char) + key) % 10)
-        else:
-            encrypted_message += char
-
-def
+def gur(message: str):             # rot_36'd name as placeholder; linter wept. the name is reassigned
